@@ -1,0 +1,20 @@
+{
+  "name": "bo-custom-backend",
+  "version": "1.0.0",
+  "description": "Backend for BO Custom T-Shirts & Sportswear - Razorpay Integration",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "razorpay": "^2.9.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/assetes/kp_sports_logo.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Title & SEO Meta Tags -->
+    <title>KP Sports - Premium Custom Sportswear & Teamwear</title>
+    <meta name="description" content="Design and order premium custom T-shirts, sports jerseys, cricket kits, and activewear from KP Sports. High-quality sublimation prints, durable fabrics, and fast delivery." />
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Razorpay Web Checkout JS -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+    
+    <!-- Premium Stylesheet -->
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Top Alert Bar -->
+    <div class="top-bar">
+      <span>🔥 Special Team Wear Discounts! Add player rosters directly in our Design Studio! <a href="#customizer" class="top-bar-link">Design Now</a></span>
+    </div>
+
+    <!-- Glassmorphic Header -->
+    <header class="header">
+      <div class="header-container">
+        <a href="#" class="logo">
+          <img src="" id="header-logo-img" alt="KP Sports Logo" style="height: 38px; margin-right: 10px; display: none;">
+          <span class="logo-accent">KP</span>SPORTS
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="nav-menu">
+          <a href="#" class="nav-link active">Home</a>
+          <a href="#customizer" class="nav-link">Design Studio</a>
+          <a href="#catalog" class="nav-link">Catalog</a>
+          <a href="#gallery" class="nav-link">Showcase</a>
+          <a href="#about" class="nav-link">About</a>
+          <a href="#contact" class="nav-link">Contact</a>
+        </nav>
+
+        <!-- Header Actions -->
+        <div class="header-actions">
+          <div class="search-box">
+            <input type="text" id="catalog-search" placeholder="Search catalog...">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          </div>
+          
+          <button id="cart-toggle-btn" class="icon-btn cart-btn" aria-label="Open cart">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-count-badge" class="badge">0</span>
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="mobile-drawer">
+      <div class="mobile-drawer-header">
+        <span class="logo">
+          <img src="" class="drawer-logo-img" alt="KP Sports Logo" style="height: 32px; margin-right: 8px; display: none;">
+          <span class="logo-accent">KP</span>SPORTS
+        </span>
+        <button id="mobile-drawer-close" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <nav class="mobile-nav">
+        <a href="#" class="mobile-link">Home</a>
+        <a href="#customizer" class="mobile-link">Design Studio</a>
+        <a href="#catalog" class="mobile-link">Catalog</a>
+        <a href="#gallery" class="mobile-link">Showcase</a>
+        <a href="#about" class="mobile-link">About Us</a>
+        <a href="#contact" class="mobile-link">Contact / Bulk Inquiry</a>
+      </nav>
+    </div>
+
+    <!-- Main Container -->
+    <main>
+      
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <div class="hero-glow"></div>
+        <div class="hero-container">
+          <div class="hero-content">
+            <div class="hero-badge"><i class="fa-solid fa-bolt"></i> Elevate Your Game</div>
+            <h1 class="hero-title">Premium Custom <br><span class="gradient-text">Sportswear & Tees</span></h1>
+            <p class="hero-subtitle">Designed by you, engineered by us. Engineered for high performance, custom-built for teams, athletes, and premium brands.</p>
+            <div class="hero-buttons">
+              <a href="#customizer" class="btn btn-primary">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Design Studio
+              </a>
+              <a href="#catalog" class="btn btn-outline">
+                Explore Catalog <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+          
+          <!-- Animated Hero Gallery -->
+          <div class="hero-gallery">
+            <div class="gallery-card card-1">
+              <span class="gallery-tag">KP Special Edition</span>
+              <img src="/assetes/WhatsApp Image 2026-06-03 at 1.54.40 PM.jpeg" alt="KP Sports Custom Jersey">
+              <div class="gallery-info">Team Jersey</div>
+            </div>
+            <div class="gallery-card card-2">
+              <span class="gallery-tag">Custom Sublimation</span>
+              <img src="/assetes/WhatsApp Image 2026-06-03 at 1.54.48 PM (1).jpeg" alt="KP Sports Activewear">
+              <div class="gallery-info">Cricket Kit</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Benefits / Trust Badges -->
+      <section class="benefits-section">
+        <div class="benefits-container">
+          <div class="benefit-card">
+            <div class="benefit-icon"><i class="fa-solid fa-shirt"></i></div>
+            <h3>Premium Fabrics</h3>
+            <p>100% combed cotton & high-performance dry-fit fabrics that breathe with you.</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon"><i class="fa-solid fa-palette"></i></div>
+            <h3>Sublimation Prints</h3>
+            <p>Eco-friendly, ultra-crisp printing that will never fade, crack, or peel.</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon"><i class="fa-solid fa-truck-fast"></i></div>
+            <h3>Fast Delivery</h3>
+            <p>Express production and door-to-door delivery right to your doorstep.</p>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-icon"><i class="fa-solid fa-users"></i></div>
+            <h3>Bulk Discount</h3>
+            <p>Unbeatable wholesale rates for custom team wear and corporate events.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive T-Shirt Customizer (Design Studio) -->
+      <section id="customizer" class="customizer-section">
+        <div class="section-header">
+          <span class="section-tag">Interactive Studio</span>
+          <h2>Design Your <span class="gradient-text">Own T-Shirt</span></h2>
+          <p>Choose your fabric color, enter text, upload a logo, and drag them directly on the interactive canvas!</p>
+        </div>
+
+        <div class="customizer-container">
+          <!-- Canvas Left -->
+          <div class="customizer-canvas-container">
+            <div class="canvas-badge">
+              <i class="fa-solid fa-arrows-up-down-left-right"></i> Drag logo/text on shirt to position
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="tshirt-canvas"></canvas>
+            </div>
+            <div class="canvas-controls">
+              <button id="side-toggle" class="btn btn-small btn-secondary">
+                <i class="fa-solid fa-arrows-rotate"></i> Switch to Back View
+              </button>
+              <button id="reset-customizer" class="btn btn-small btn-outline">
+                <i class="fa-solid fa-trash-can"></i> Reset Design
+              </button>
+            </div>
+          </div>
+
+          <!-- Controls Right -->
+          <div class="customizer-controls">
+            <!-- 1. Color Selector -->
+            <div class="control-group">
+              <label class="control-label">Select Base Color</label>
+              <div class="color-options">
+                <button class="color-pill active" data-color="#1E293B" style="background-color: #1E293B;" title="Midnight Blue"></button>
+                <button class="color-pill" data-color="#222222" style="background-color: #222222;" title="Stealth Black"></button>
+                <button class="color-pill" data-color="#F8FAFC" style="background-color: #F8FAFC; border: 1px solid #CBD5E1;" title="Premium White"></button>
+                <button class="color-pill" data-color="#991B1B" style="background-color: #991B1B;" title="Crimson Red"></button>
+                <button class="color-pill" data-color="#1E3A8A" style="background-color: #1E3A8A;" title="Royal Blue"></button>
+                <button class="color-pill" data-color="#065F46" style="background-color: #065F46;" title="Forest Green"></button>
+                <button class="color-pill" data-color="#D97706" style="background-color: #D97706;" title="Gold Yellow"></button>
+              </div>
+            </div>
+
+            <!-- 2. Text Configuration -->
+            <div class="control-group">
+              <label class="control-label" for="custom-text-input">Add Custom Text</label>
+              <input type="text" id="custom-text-input" class="form-control" placeholder="Enter text (e.g. SPORT 07)" value="BO SPORT 07">
+              
+              <div class="control-row">
+                <div class="control-col">
+                  <label class="control-sublabel" for="text-font-select">Font Style</label>
+                  <select id="text-font-select" class="form-control">
+                    <option value="Impact">Athletic Impact</option>
+                    <option value="Outfit">Modern Sans</option>
+                    <option value="Courier New">Retro Mono</option>
+                    <option value="Georgia">Classic Serif</option>
+                  </select>
+                </div>
+                <div class="control-col">
+                  <label class="control-sublabel">Text Color</label>
+                  <div class="text-color-picker">
+                    <button class="text-color-dot active" data-textcolor="#FFFFFF" style="background-color: #FFFFFF;" title="White"></button>
+                    <button class="text-color-dot" data-textcolor="#111827" style="background-color: #111827;" title="Black"></button>
+                    <button class="text-color-dot" data-textcolor="#F59E0B" style="background-color: #F59E0B;" title="Yellow/Gold"></button>
+                    <button class="text-color-dot" data-textcolor="#EF4444" style="background-color: #EF4444;" title="Red"></button>
+                    <button class="text-color-dot" data-textcolor="#3B82F6" style="background-color: #3B82F6;" title="Blue"></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <div class="control-col" style="flex: 2;">
+                  <label class="control-sublabel">Text Size</label>
+                  <input type="range" id="text-size-slider" min="15" max="50" value="28" class="range-slider">
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Logo Configuration -->
+            <div class="control-group">
+              <label class="control-label">Add Logo / Art</label>
+              
+              <!-- Tabs for Predefined vs Custom File -->
+              <div class="logo-source-tabs">
+                <button id="logo-tab-preset" class="logo-tab active">Presets</button>
+                <button id="logo-tab-upload" class="logo-tab">Upload File</button>
+              </div>
+
+              <!-- Presets Grid -->
+              <div id="presets-panel" class="presets-panel active">
+                <div class="preset-logos-grid" id="presets-grid">
+                  <button class="preset-logo-btn" id="preset-kp-light" data-preset="" title="KP Sports Logo (Gold & Blue)" style="display: none;">
+                    <img src="" alt="KP Light" id="preset-kp-light-img">
+                  </button>
+                  <button class="preset-logo-btn" id="preset-kp-dark" data-preset="" title="KP Sports Logo (Gold & Silver)" style="display: none;">
+                    <img src="" alt="KP Dark" id="preset-kp-dark-img">
+                  </button>
+                  <button class="preset-logo-btn" data-preset="https://img.icons8.com/color/96/lightning-bolt.png" title="Lightning">
+                    <img src="https://img.icons8.com/color/96/lightning-bolt.png" alt="Lightning">
+                  </button>
+                  <button class="preset-logo-btn" data-preset="https://img.icons8.com/color/96/football.png" title="Football">
+                    <img src="https://img.icons8.com/color/96/football.png" alt="Football">
+                  </button>
+                  <button class="preset-logo-btn" data-preset="https://img.icons8.com/color/96/basketball.png" title="Basketball">
+                    <img src="https://img.icons8.com/color/96/basketball.png" alt="Basketball">
+                  </button>
+                  <button class="preset-logo-btn" data-preset="https://img.icons8.com/color/96/trophy.png" title="Trophy">
+                    <img src="https://img.icons8.com/color/96/trophy.png" alt="Trophy">
+                  </button>
+                </div>
+              </div>
+
+              <!-- File Uploader -->
+              <div id="upload-panel" class="upload-panel">
+                <div class="file-upload-zone">
+                  <input type="file" id="logo-file-input" accept="image/*">
+                  <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                  <span>Drag or Click to upload PNG/JPG</span>
+                  <span class="file-limits">Transparent PNG works best</span>
+                </div>
+              </div>
+
+              <!-- Logo Scale -->
+              <div class="logo-scale-control" id="logo-scale-control-wrapper" style="display: none; margin-top: 15px;">
+                <label class="control-sublabel">Logo Size</label>
+                <div class="scale-row">
+                  <input type="range" id="logo-scale-slider" min="2" max="15" value="5" class="range-slider">
+                  <button id="logo-remove-btn" class="btn-icon-danger" title="Remove Logo"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Team Roster Selection -->
+            <div class="control-group">
+              <label class="control-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+                <input type="checkbox" id="roster-toggle" style="width: 18px; height: 18px; cursor: pointer;">
+                This is a Team Order (Add Names & Numbers)
+              </label>
+              
+              <div id="roster-panel" style="display: none; margin-top: 15px;">
+                <p class="customizer-subtext" style="margin-bottom: 10px; color: var(--text-muted); font-size: 12px;">
+                  Add names and numbers for each jersey. Volume discount automatically applied! (10+ = 10% Off, 25+ = 15% Off)
+                </p>
+                <div style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 10px;">
+                  <table id="roster-table" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                    <thead>
+                      <tr style="background-color: #f8fafc; text-align: left; border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 8px; font-weight: 600;">Player Name</th>
+                        <th style="padding: 8px; width: 70px; font-weight: 600;">Number</th>
+                        <th style="padding: 8px; width: 80px; font-weight: 600;">Size</th>
+                        <th style="padding: 8px; width: 40px; text-align: center;"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="roster-tbody">
+                      <!-- Dynamically added players -->
+                    </tbody>
+                  </table>
+                </div>
+                <button type="button" id="roster-add-row-btn" class="btn btn-outline btn-small" style="width: 100%; font-size: 12px; border-style: dashed; border-color: var(--accent-amber); color: var(--primary-dark); padding: 8px;">
+                  <i class="fa-solid fa-plus"></i> Add Player Row
+                </button>
+              </div>
+            </div>
+
+            <!-- Customizer Add to Cart -->
+            <div class="customizer-price-box">
+              <div class="price-details">
+                <span>Estimated Price:</span>
+                <span class="price-value">₹599.00</span>
+              </div>
+              <p class="customizer-subtext">*Includes custom layout design & print on high-performance dry-fit fabric.</p>
+              <button id="customizer-add-to-cart" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-cart-arrow-down"></i> Add Design to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products Catalog Section -->
+      <section id="catalog" class="catalog-section">
+        <div class="section-header">
+          <span class="section-tag">Premium Catalog</span>
+          <h2>Explore our <span class="gradient-text">Ready Collection</span></h2>
+          <p>Select from our premium pre-designed activewear range or customize them for your team.</p>
+        </div>
+
+        <!-- Filter Panel -->
+        <div class="filter-bar">
+          <div class="category-filters">
+            <button class="filter-btn active" data-category="all">All Wear</button>
+            <button class="filter-btn" data-category="sportswear">Sportswear</button>
+            <button class="filter-btn" data-category="tshirts">Custom Tees</button>
+            <button class="filter-btn" data-category="bottoms">Athletic Bottoms</button>
+            <button class="filter-btn" data-category="compression">Compression</button>
+          </div>
+          <div class="sort-selector">
+            <label for="catalog-sort"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort by:</label>
+            <select id="catalog-sort" class="form-control sort-select">
+              <option value="default">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Catalog Grid -->
+        <div id="product-grid" class="product-grid">
+          <!-- Dynamically populated via main.js -->
+        </div>
+      </section>
+
+      <!-- Product Detail Modal -->
+      <div id="product-modal" class="modal-overlay">
+        <div class="modal-container">
+          <button class="modal-close" id="modal-close-btn" aria-label="Close modal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <div class="modal-body" id="modal-content">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Client Gallery Showcase Section -->
+      <section id="gallery" class="gallery-section">
+        <div class="gallery-glow"></div>
+        <div class="section-header">
+          <span class="section-tag">Client Showcase</span>
+          <h2>Our Latest <span class="gradient-text">Custom Deliveries</span></h2>
+          <p>Real products and orders manufactured for team tournaments, academies, and clubs.</p>
+        </div>
+
+        <!-- Gallery Filters -->
+        <div class="gallery-filter-bar" style="display: flex; justify-content: center; gap: 15px; margin-bottom: 35px; flex-wrap: wrap;">
+          <button class="filter-btn active gallery-filter-btn" data-filter="all">All Designs</button>
+          <button class="filter-btn gallery-filter-btn" data-filter="cricket">Cricket Kits</button>
+          <button class="filter-btn gallery-filter-btn" data-filter="jersey">Team Wear</button>
+          <button class="filter-btn gallery-filter-btn" data-filter="other">Polos & Activewear</button>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div id="gallery-grid" class="gallery-grid">
+          <!-- Populated dynamically via main.js -->
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+          <button id="gallery-load-more-btn" class="btn btn-secondary">
+            Load More Designs <i class="fa-solid fa-angles-down"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="about" class="about-section">
+        <div class="about-container">
+          <div class="about-image">
+            <img src="https://images.unsplash.com/photo-1556906781-9a412961c28c?q=80&w=600&auto=format&fit=crop" alt="Sports fabrics close-up">
+            <div class="about-badge">
+              <span class="badge-num">10k+</span>
+              <span class="badge-lbl">Teams Equipped</span>
+            </div>
+          </div>
+          <div class="about-content">
+            <span class="about-tag">Engineered for Performance</span>
+            <h2>We craft gear that <br><span class="gradient-text">inspires performance</span></h2>
+            <p>At BO Custom, we specialize in high-performance sportswear and customizable athletic apparel. Whether you're configuring jerseys for an local football club or branding polo tees for a corporate seminar, our focus remains on providing superior fabrics, durable print craftsmanship, and rapid fulfillment.</p>
+            
+            <div class="about-bullets">
+              <div class="bullet-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                  <h4>Dry-Fit Tech Fiber</h4>
+                  <p>Hydrophobic micro-mesh weave that pulls moisture away from the skin rapidly.</p>
+                </div>
+              </div>
+              <div class="bullet-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                  <h4>Zero-Fade Guarantee</h4>
+                  <p>Sublimation inks fused directly into fabric fibers for infinite washing lifecycle.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact / Bulk Order Section -->
+      <section id="contact" class="contact-section">
+        <div class="contact-glow"></div>
+        <div class="contact-container">
+          <div class="contact-info">
+            <span class="section-tag">Get in Touch</span>
+            <h2>Need a Bulk Quote? <br>Let's discuss.</h2>
+            <p>Fill out the form to request custom team jerseys, bulk sportswear, or custom-designed business merchandise. Our support response SLA is under 4 hours.</p>
+            
+            <div class="contact-methods">
+              <div class="contact-method-card">
+                <i class="fa-solid fa-location-dot"></i>
+                <div>
+                  <h4>Production Hub</h4>
+                  <p>Sector 62, Noida, UP - 201301</p>
+                </div>
+              </div>
+              <div class="contact-method-card">
+                <i class="fa-solid fa-envelope"></i>
+                <div>
+                  <h4>Email Sales</h4>
+                  <p>sales@bocustomwear.com</p>
+                </div>
+              </div>
+              <div class="contact-method-card">
+                <i class="fa-solid fa-phone"></i>
+                <div>
+                  <h4>Bulk Hotline</h4>
+                  <p>+91 98765 43210</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- WhatsApp Direct CTA -->
+            <a href="https://wa.me/919876543210?text=Hi%20BO%20Custom!%20I%27d%20like%20to%20get%20a%20quote%20for%20custom%20sportswear%20bulk%20orders." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+              <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp with Designer
+            </a>
+          </div>
+
+          <div class="contact-form-card">
+            <h3>Send Inquiry</h3>
+            <form id="contact-form">
+              <div class="form-group">
+                <label for="contact-name">Name</label>
+                <input type="text" id="contact-name" class="form-control" required placeholder="John Doe">
+              </div>
+              <div class="form-group-row">
+                <div class="form-group">
+                  <label for="contact-email">Email</label>
+                  <input type="email" id="contact-email" class="form-control" required placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                  <label for="contact-phone">Phone</label>
+                  <input type="tel" id="contact-phone" class="form-control" required placeholder="+91 98765 43210">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="contact-interest">I am looking for</label>
+                <select id="contact-interest" class="form-control">
+                  <option value="custom-tshirts">Custom Printed T-Shirts</option>
+                  <option value="sports-jerseys">Sports Jerseys (Full Sublimation)</option>
+                  <option value="gym-wear">Athletic / Gym Apparel</option>
+                  <option value="bulk-other">Other Bulk Merchandise</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="contact-message">Order Details (Quantity, sizes, colors...)</label>
+                <textarea id="contact-message" class="form-control" rows="4" required placeholder="Describe what you want (e.g. 50 Red Jerseys for Football Club, size M/L)..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Submit Inquiry</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shopping Cart Drawer (Right Side Drawer) -->
+    <div id="cart-drawer-overlay" class="cart-overlay"></div>
+    <div id="cart-drawer" class="cart-drawer">
+      <div class="cart-header">
+        <h3><i class="fa-solid fa-bag-shopping"></i> Shopping Cart</h3>
+        <button id="cart-drawer-close" class="icon-btn" aria-label="Close cart"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div id="cart-items-container" class="cart-items">
+        <!-- Dynamically rendered cart items -->
+        <div class="empty-cart-message">
+          <i class="fa-solid fa-basket-shopping empty-cart-icon"></i>
+          <p>Your shopping bag is empty.</p>
+          <a href="#catalog" class="btn btn-primary btn-small close-cart-link">Browse Catalog</a>
+        </div>
+      </div>
+      
+      <div class="cart-footer">
+        <div class="cart-subtotal-row">
+          <span>Subtotal:</span>
+          <span id="cart-subtotal" class="subtotal-val">₹0.00</span>
+        </div>
+        <p class="shipping-disclaimer">GST & Shipping calculated at checkout.</p>
+        <button id="checkout-btn" class="btn btn-primary btn-block" disabled>
+          Proceed to Checkout <i class="fa-solid fa-shield-halved"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Checkout Modal Dialog -->
+    <div id="checkout-modal" class="modal-overlay">
+      <div class="checkout-modal-container">
+        <button class="modal-close" id="checkout-close-btn" aria-label="Close checkout">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="checkout-grid">
+          
+          <!-- Checkout Form -->
+          <div class="checkout-form-side">
+            <h2>Secure Checkout</h2>
+            <div id="demo-badge-warning" class="demo-badge" style="display: none;">
+              <i class="fa-solid fa-triangle-exclamation"></i> Payment Gateway running in Demo Mode
+            </div>
+            
+            <form id="checkout-form">
+              <h3>Shipping Information</h3>
+              <div class="form-group">
+                <label for="shipping-name">Full Name</label>
+                <input type="text" id="shipping-name" class="form-control" required placeholder="John Doe">
+              </div>
+              <div class="form-group-row">
+                <div class="form-group">
+                  <label for="shipping-email">Email</label>
+                  <input type="email" id="shipping-email" class="form-control" required placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                  <label for="shipping-phone">Phone Number (10 digits)</label>
+                  <input type="tel" id="shipping-phone" class="form-control" required pattern="[0-9]{10}" placeholder="9876543210">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="shipping-address">Delivery Address</label>
+                <input type="text" id="shipping-address" class="form-control" required placeholder="Street address, Flat, Apartment No.">
+              </div>
+              <div class="form-group-row">
+                <div class="form-group">
+                  <label for="shipping-city">City</label>
+                  <input type="text" id="shipping-city" class="form-control" required placeholder="Noida">
+                </div>
+                <div class="form-group">
+                  <label for="shipping-state">State</label>
+                  <input type="text" id="shipping-state" class="form-control" required placeholder="Uttar Pradesh">
+                </div>
+                <div class="form-group">
+                  <label for="shipping-pincode">Pincode (6 digits)</label>
+                  <input type="text" id="shipping-pincode" class="form-control" required pattern="[0-9]{6}" placeholder="201301">
+                </div>
+              </div>
+
+              <!-- Payment Button -->
+              <button type="submit" id="pay-now-btn" class="btn btn-primary btn-block" style="margin-top: 25px;">
+                <i class="fa-solid fa-lock"></i> Pay securely with Razorpay <span id="pay-button-amount">₹0.00</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Checkout Summary -->
+          <div class="checkout-summary-side">
+            <h3>Order Summary</h3>
+            <div id="checkout-summary-items" class="checkout-summary-items">
+              <!-- Rendered items -->
+            </div>
+            <div class="price-calculations">
+              <div class="price-calc-row">
+                <span>Items Subtotal:</span>
+                <span id="summary-subtotal">₹0.00</span>
+              </div>
+              <div class="price-calc-row">
+                <span>Shipping Fee:</span>
+                <span class="free-text">FREE</span>
+              </div>
+              <div class="price-calc-row">
+                <span>GST (18%):</span>
+                <span id="summary-gst">₹0.00</span>
+              </div>
+              <hr class="summary-divider">
+              <div class="price-calc-row total-row">
+                <span>Grand Total:</span>
+                <span id="summary-total" class="grand-total-val">₹0.00</span>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Dialog Overlay -->
+    <div id="success-overlay" class="modal-overlay success-overlay">
+      <div class="success-card">
+        <div class="success-checkmark-wrapper">
+          <div class="success-checkmark"></div>
+        </div>
+        <h2>Order Placed Successfully!</h2>
+        <p>Your payment has been verified secure and your order is in production.</p>
+        
+        <div class="order-receipt-box">
+          <div class="receipt-row">
+            <span>Payment ID:</span>
+            <strong id="receipt-payment-id">pay_xxxxxx</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Customer:</span>
+            <strong id="receipt-customer-name">John Doe</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Total Amount Paid:</span>
+            <strong id="receipt-total-amount">₹599.00</strong>
+          </div>
+        </div>
+
+        <button id="success-done-btn" class="btn btn-primary btn-block">Continue Shopping</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-brand">
+          <a href="#" class="logo">
+            <img src="" class="drawer-logo-img" alt="KP Sports Logo" style="height: 38px; margin-right: 10px; display: none;">
+            <span class="logo-accent">KP</span>SPORTS
+          </a>
+          <p>Premium customized sportswear, jerseys, and athletic apparel. Custom layout design and manufacturing for teams, academies, and clubs.</p>
+          <div class="footer-socials">
+            <a href="#" class="social-link"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-facebook"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <h4>Studio</h4>
+          <a href="#customizer">Custom Jersey Design Studio</a>
+          <a href="#catalog">Premium Catalog Collection</a>
+          <a href="#catalog?cat=sportswear">Team Jerseys</a>
+          <a href="#gallery">Showcase Gallery</a>
+        </div>
+
+        <div class="footer-links">
+          <h4>Support & Legal</h4>
+          <a href="#about">About Our Fabrics</a>
+          <a href="#contact">Contact Support</a>
+          <a href="#">Shipping & Returns</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+
+        <div class="footer-links">
+          <h4>Payment Methods</h4>
+          <p class="payment-desc">We support all secure cards, UPI, Wallets, and Netbanking powered by Razorpay.</p>
+          <div class="payment-icons">
+            <i class="fa-brands fa-cc-visa"></i>
+            <i class="fa-brands fa-cc-mastercard"></i>
+            <i class="fa-brands fa-cc-apple-pay"></i>
+            <span class="upi-logo">UPI</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>&copy; 2026 KP Sports. All rights reserved. Designed for high performance.</p>
+      </div>
+    </footer>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox-modal" class="modal-overlay lightbox-overlay">
+      <div class="lightbox-container" style="max-width: 800px; background-color: var(--primary-dark); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; overflow: hidden; padding: 0;">
+        <button class="modal-close" id="lightbox-close-btn" aria-label="Close lightbox" style="color: white; right: 15px; top: 15px; z-index: 10;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="lightbox-body" style="display: grid; grid-template-columns: 1.1fr 0.9fr; min-height: 450px;">
+          <div class="lightbox-img-container" style="background-color: #000; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+            <img id="lightbox-img" src="" alt="Client delivery design preview" style="max-width: 100%; max-height: 500px; object-fit: contain;">
+          </div>
+          <div class="lightbox-info" style="padding: 30px; display: flex; flex-direction: column; justify-content: center; color: white;">
+            <h3 id="lightbox-title" style="font-size: 24px; margin-bottom: 12px; font-weight: 800;">Custom Team Uniform</h3>
+            <p id="lightbox-desc" style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">Premium sublimation cricket jersey delivered to client.</p>
+            <div class="lightbox-actions">
+              <a href="" id="lightbox-wa-btn" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="display: flex; align-items: center; justify-content: center;">
+                <i class="fa-brands fa-whatsapp"></i> Inquire About This Style
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
