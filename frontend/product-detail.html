@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Title & SEO Meta Tags -->
+    <title>Configure Teamwear Order - KP Sports</title>
+    <meta name="description" content="Configure size distributions, team names, custom sponsor logos, and player rosters for your custom sublimation teamwear order." />
+    
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Premium Stylesheet -->
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="vip-dark-theme">
+    <!-- Top Alert Bar -->
+    <div class="top-bar">
+      <span><i class="fa-solid fa-triangle-exclamation"></i> <strong>BULK ORDERS ONLY:</strong> MOQ 6-12 Pieces | 50% Advance Booking Deposit Required</span>
+    </div>
+
+    <!-- Glassmorphic Header -->
+    <header class="header">
+      <div class="header-container">
+        <a href="index.html" class="logo">
+          <span class="logo-accent">KP</span>SPORTS
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="nav-menu">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="index.html#catalog" class="nav-link">Catalog</a>
+          <a href="index.html#portfolio" class="nav-link">Client Showcase</a>
+          <a href="index.html#contact" class="nav-link">Bulk Inquiry</a>
+          <a href="cart.html" class="nav-link"><i class="fa-solid fa-cart-shopping"></i> Cart</a>
+        </nav>
+
+        <!-- Header Actions -->
+        <div class="header-actions">
+          <a href="cart.html" class="icon-btn cart-btn" aria-label="Open cart">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-count-badge" class="badge" style="display: none;">0</span>
+          </a>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="mobile-drawer">
+      <div class="mobile-drawer-header">
+        <span class="logo"><span class="logo-accent">KP</span>SPORTS</span>
+        <button id="mobile-drawer-close" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <nav class="mobile-nav">
+        <a href="index.html" class="mobile-link">Home</a>
+        <a href="index.html#catalog" class="mobile-link">Catalog Collection</a>
+        <a href="index.html#portfolio" class="mobile-link">Our Portfolio</a>
+        <a href="index.html#contact" class="mobile-link">Bulk Inquiry</a>
+        <a href="cart.html" class="mobile-link">Shopping Cart</a>
+      </nav>
+    </div>
+
+    <!-- Product Configuration Workspace -->
+    <main class="product-detail-page">
+      <div class="detail-container">
+        <!-- Back navigation link -->
+        <a href="index.html#catalog" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Catalog Collection</a>
+
+        <div class="product-workspace-grid" id="product-detail-wrapper">
+          <!-- Populated dynamically via detail.js -->
+          <div class="loading-state">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Loading jersey configurations...
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-brand">
+          <a href="index.html" class="logo"><span class="logo-accent">KP</span>SPORTS</a>
+          <p>Premium customized teamwear, cricket uniforms, soccer jerseys, and performance clothing manufactured in bulk with absolute craftsmanship.</p>
+          <div class="footer-socials">
+            <a href="#" class="social-link"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-facebook"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#" class="social-link"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <h4>Sportswear Categories</h4>
+          <a href="index.html#catalog?cat=cricket">Cricket Jerseys</a>
+          <a href="index.html#catalog?cat=football">Football Uniforms</a>
+          <a href="index.html#catalog?cat=polo">Custom Polo Shirts</a>
+          <a href="index.html#catalog?cat=activewear">Gym Wear & Tracksuits</a>
+        </div>
+
+        <div class="footer-links">
+          <h4>Bulk Guidelines</h4>
+          <p class="footer-text-info">📌 Minimum Order Quantity: 6-12 pieces.</p>
+          <p class="footer-text-info">💳 50% Booking Payment required.</p>
+          <p class="footer-text-info">🚚 Pan India shipping with real-time tracking.</p>
+        </div>
+
+        <div class="footer-links">
+          <h4>Sales & Support Desk</h4>
+          <p class="footer-text-info"><i class="fa-solid fa-phone"></i> +91 97562 93395</p>
+          <p class="footer-text-info"><i class="fa-solid fa-phone"></i> +91 77019 83646</p>
+          <p class="footer-text-info"><i class="fa-solid fa-phone"></i> +91 70425 85771</p>
+          <p class="footer-text-info"><i class="fa-solid fa-envelope"></i> kpsportsindia.sales@gmail.com</p>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>&copy; 2026 KP Sports. All rights reserved. Premium Custom Teamwear Manufacturing.</p>
+      </div>
+    </footer>
+
+    <!-- Script loading entry point for details page -->
+    <script type="module" src="/src/detail.js"></script>
+  </body>
+</html>

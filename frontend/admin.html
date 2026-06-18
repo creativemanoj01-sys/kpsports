@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — KP Sports</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="vip-dark-theme">
+
+  <!-- Top Bar -->
+  <div class="top-bar" style="display:flex; justify-content:space-between; align-items:center; padding: 0 24px;">
+    <span><i class="fa-solid fa-shield-halved"></i> <strong>KP Sports Admin Dashboard</strong> — Manage Products & Catalog</span>
+    <a href="index.html" style="color: var(--accent-amber); font-size:12px; font-weight:600;">
+      <i class="fa-solid fa-arrow-left"></i> Back to Website
+    </a>
+  </div>
+
+  <!-- Admin Layout -->
+  <div class="admin-layout">
+
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-section">
+        <div style="padding: 0 10px 20px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 20px;">
+          <div style="font-size:20px; font-weight:800; color:#FFFFFF;">
+            <span style="color: var(--accent-amber);">KP</span> Admin
+          </div>
+          <div id="db-status-badge" style="margin-top:8px; font-size:11px; display:flex; align-items:center; gap:6px; color:#64748B;">
+            <i class="fa-solid fa-circle" style="font-size:8px; color:#EF4444;"></i>
+            Checking DB...
+          </div>
+        </div>
+
+        <div class="admin-sidebar-label">Main Menu</div>
+        <button class="admin-nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+          <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </button>
+        <button class="admin-nav-item" data-tab="add-product" onclick="switchTab('add-product', this)">
+          <i class="fa-solid fa-circle-plus"></i> Add Product
+        </button>
+        <button class="admin-nav-item" data-tab="manage-products" onclick="switchTab('manage-products', this)">
+          <i class="fa-solid fa-box-open"></i> Manage Products
+        </button>
+      </div>
+
+      <div class="admin-sidebar-section">
+        <div class="admin-sidebar-label">Quick Links</div>
+        <a href="index.html" class="admin-nav-item" style="text-decoration:none;">
+          <i class="fa-solid fa-house"></i> View Homepage
+        </a>
+        <a href="index.html#catalog" class="admin-nav-item" style="text-decoration:none;">
+          <i class="fa-solid fa-shirt"></i> View Catalog
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+      <!-- ============================================================ -->
+      <!-- TAB: Dashboard -->
+      <!-- ============================================================ -->
+      <div id="tab-dashboard" class="admin-panel active">
+        <h1 class="admin-page-title">Dashboard Overview</h1>
+        <p class="admin-page-subtitle">Welcome back! Here's your KP Sports catalog summary.</p>
+
+        <div class="admin-stats-row">
+          <div class="stat-card">
+            <div class="stat-icon amber"><i class="fa-solid fa-shirt"></i></div>
+            <div class="stat-info">
+              <h4 id="stat-total">—</h4>
+              <p>Total Products</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-cricket-bat-ball"></i></div>
+            <div class="stat-info">
+              <h4 id="stat-cricket">—</h4>
+              <p>Cricket Jerseys</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-futbol"></i></div>
+            <div class="stat-info">
+              <h4 id="stat-football">—</h4>
+              <p>Football Kits</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fa-solid fa-dumbbell"></i></div>
+            <div class="stat-info">
+              <h4 id="stat-activewear">—</h4>
+              <p>Activewear / Polo</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DB Connection Info Card -->
+        <div class="admin-form-card" style="margin-bottom: 24px;">
+          <div class="admin-form-header">
+            <i class="fa-solid fa-database"></i>
+            <h3>MongoDB Connection Status</h3>
+          </div>
+          <div class="admin-form-body">
+            <div id="db-info-block" style="font-size:14px; color:#94A3B8; line-height:1.8;">
+              Checking connection...
+            </div>
+            <div style="margin-top: 20px; padding: 16px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px;">
+              <p style="font-size:12px; color:#64748B; margin-bottom:6px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Setup Instructions</p>
+              <p style="font-size:13px; color:#94A3B8; line-height:1.6;">
+                1. Open <strong style="color:#FFFFFF;">backend/.env</strong><br>
+                2. Set <code style="color:var(--accent-amber); background:rgba(245,158,11,0.08); padding:2px 6px; border-radius:3px;">MONGO_URI=mongodb+srv://...</code><br>
+                3. Restart the backend server with <code style="color:var(--accent-amber); background:rgba(245,158,11,0.08); padding:2px 6px; border-radius:3px;">node server.js</code>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Products preview -->
+        <div class="admin-table-card">
+          <div class="admin-table-header">
+            <h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--accent-amber); margin-right:8px;"></i> Recently Added Products</h3>
+            <button class="btn btn-primary btn-small" onclick="switchTab('add-product', document.querySelector('[data-tab=add-product]'))">
+              <i class="fa-solid fa-plus"></i> Add New
+            </button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="admin-products-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Added</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recent-tbody">
+                <tr><td colspan="4" style="text-align:center; padding:40px; color:#475569;">Loading recent products...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- TAB: Add Product -->
+      <!-- ============================================================ -->
+      <div id="tab-add-product" class="admin-panel">
+        <h1 class="admin-page-title">Add New Product</h1>
+        <p class="admin-page-subtitle">Upload product details and image — saved directly to MongoDB.</p>
+
+        <div class="admin-form-card">
+          <div class="admin-form-header">
+            <i class="fa-solid fa-circle-plus"></i>
+            <h3>Product Information</h3>
+          </div>
+          <div class="admin-form-body">
+            <form id="add-product-form" enctype="multipart/form-data">
+              <div class="admin-form-grid">
+
+                <!-- Title -->
+                <div class="form-group span-2">
+                  <label for="prod-title">Product Title *</label>
+                  <input type="text" id="prod-title" name="title" class="form-control"
+                    placeholder="E.g. KP Striker Cricket Jersey" required>
+                </div>
+
+                <!-- Category -->
+                <div class="form-group">
+                  <label for="prod-category">Category *</label>
+                  <select id="prod-category" name="category" class="form-control" required>
+                    <option value="">Select category...</option>
+                    <option value="cricket">Cricket Jerseys</option>
+                    <option value="football">Football Kits</option>
+                    <option value="polo">Polo Custom Shirts</option>
+                    <option value="activewear">Activewear / Tracksuits</option>
+                  </select>
+                </div>
+
+                <!-- Tag -->
+                <div class="form-group">
+                  <label for="prod-tag">Display Tag (Badge)</label>
+                  <input type="text" id="prod-tag" name="tag" class="form-control"
+                    placeholder="E.g. Best Seller, New Design, Premium">
+                </div>
+
+                <!-- Price -->
+                <div class="form-group">
+                  <label for="prod-price">Base Price per Piece (₹) *</label>
+                  <input type="number" id="prod-price" name="basePrice" class="form-control"
+                    placeholder="E.g. 299" min="1" required>
+                </div>
+
+                <!-- Rating -->
+                <div class="form-group">
+                  <label for="prod-rating">Star Rating (1–5)</label>
+                  <select id="prod-rating" name="rating" class="form-control">
+                    <option value="5" selected>⭐⭐⭐⭐⭐ — 5 Stars</option>
+                    <option value="4">⭐⭐⭐⭐ — 4 Stars</option>
+                    <option value="3">⭐⭐⭐ — 3 Stars</option>
+                    <option value="2">⭐⭐ — 2 Stars</option>
+                    <option value="1">⭐ — 1 Star</option>
+                  </select>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group span-2">
+                  <label for="prod-description">Product Description *</label>
+                  <textarea id="prod-description" name="description" class="form-control"
+                    rows="3" placeholder="Describe the fabric, design, and use-case of this sportswear..." required></textarea>
+                </div>
+
+                <!-- Features -->
+                <div class="form-group span-2">
+                  <label>Key Features (up to 6 bullet points)</label>
+                  <div class="features-input-list" id="features-list">
+                    <div class="feature-input-row">
+                      <input type="text" class="form-control feature-input"
+                        placeholder="E.g. 100% Micro-polyester Dry-fit fabric">
+                      <button type="button" class="btn-remove-feature" onclick="removeFeature(this)"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="feature-input-row">
+                      <input type="text" class="form-control feature-input"
+                        placeholder="E.g. Moisture-wicking technology">
+                      <button type="button" class="btn-remove-feature" onclick="removeFeature(this)"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-add-feature" onclick="addFeatureRow()">
+                    <i class="fa-solid fa-plus"></i> Add Feature
+                  </button>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="form-group span-2">
+                  <label>Product Image * (Max 5MB — JPG / PNG / WebP)</label>
+                  <div class="image-upload-zone" id="upload-zone">
+                    <input type="file" id="prod-image" name="image" accept="image/*" required onchange="previewImage(event)">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p>Click or drag & drop your jersey image here</p>
+                    <span class="upload-hint">Recommended: Square image, min 600×600px</span>
+                  </div>
+                  <div class="image-preview-container" id="image-preview-wrap">
+                    <img id="image-preview" src="" alt="Preview">
+                    <p style="font-size:11px; color:#64748B; margin-top:6px;" id="image-filename"></p>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Submit -->
+              <div style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 24px; margin-top: 8px; display:flex; gap:12px;">
+                <button type="submit" id="add-product-btn" class="btn btn-primary" style="min-width:180px;">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> Upload Product
+                </button>
+                <button type="reset" class="btn btn-outline" onclick="resetForm()">
+                  <i class="fa-solid fa-rotate-left"></i> Reset Form
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- TAB: Manage Products -->
+      <!-- ============================================================ -->
+      <div id="tab-manage-products" class="admin-panel">
+        <h1 class="admin-page-title">Manage Products</h1>
+        <p class="admin-page-subtitle">View, search, and delete products from your MongoDB catalog.</p>
+
+        <div class="admin-table-card">
+          <div class="admin-table-header">
+            <h3><i class="fa-solid fa-box-open" style="color:var(--accent-amber); margin-right:8px;"></i>
+              All Products <span id="product-count-label" style="font-size:13px; color:#64748B; font-weight:400;"></span>
+            </h3>
+            <div class="admin-table-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="admin-search" placeholder="Search by name..." oninput="filterAdminTable()">
+            </div>
+          </div>
+
+          <!-- Category filter pills -->
+          <div style="padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.04); display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="filter-btn active" data-cat="all" onclick="filterAdminCat(this)">All</button>
+            <button class="filter-btn" data-cat="cricket" onclick="filterAdminCat(this)">Cricket</button>
+            <button class="filter-btn" data-cat="football" onclick="filterAdminCat(this)">Football</button>
+            <button class="filter-btn" data-cat="polo" onclick="filterAdminCat(this)">Polo</button>
+            <button class="filter-btn" data-cat="activewear" onclick="filterAdminCat(this)">Activewear</button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="admin-products-table">
+              <thead>
+                <tr>
+                  <th style="width:40%">Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Tag</th>
+                  <th>Added</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="manage-products-tbody">
+                <tr><td colspan="6" style="text-align:center; padding:50px; color:#475569;">
+                  <i class="fa-solid fa-circle-notch fa-spin" style="font-size:24px; margin-bottom:10px; display:block;"></i>
+                  Loading products...
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="admin-toast" id="admin-toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-message">Done!</span>
+  </div>
+
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>
