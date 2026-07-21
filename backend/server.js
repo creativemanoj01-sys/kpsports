@@ -582,6 +582,15 @@ if (fs.existsSync(frontendDist)) {
     }
     res.sendFile(path.join(frontendDist, 'index.html'));
   });
+} else {
+  // Friendly API health check fallback if frontend files are hosted separately or not built yet
+  app.get('/', (req, res) => {
+    res.json({
+      status: "online",
+      message: "KP Sports Backend API is running successfully!",
+      database: useMongo() ? "MongoDB Atlas (Connected)" : "Local JSON database (Fallback Active)"
+    });
+  });
 }
 
 // ─────────────────────────────────────────
