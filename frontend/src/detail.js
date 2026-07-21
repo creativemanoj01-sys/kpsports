@@ -27,15 +27,13 @@ async function initProductPage() {
     return;
   }
 
-  // Try MongoDB first (24-char hex _id), then static fallback
-  const isMongoId = /^[a-f\d]{24}$/i.test(prodId);
-
-  if (isMongoId) {
-    try {
-      const res = await fetch(`${API_URL}/products/${prodId}`, { signal: AbortSignal.timeout(3000) });
-      if (res.ok) {
-        const data = await res.json();
-        const p = data.product;
+  // Try loading from database API first, then fall back to static catalog
+  try {
+    const res = await fetch(`${API_URL}/products/${prodId}`, { signal: AbortSignal.timeout(3000) });
+    if (res.ok) {
+      const data = await res.json();
+      const p = data.product;
+      if (p) {
         product = {
           id: p._id,
           title: p.title,
@@ -48,9 +46,9 @@ async function initProductPage() {
           features: p.features || []
         };
       }
-    } catch (err) {
-      // fall through to static
     }
+  } catch (err) {
+    // fall through to static
   }
 
   // Static fallback
