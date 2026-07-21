@@ -2,7 +2,7 @@ let cart = JSON.parse(localStorage.getItem('bo_cart')) || [];
 let paymentConfig = { keyId: 'rzp_test_mockkeyid12345', isDemoMode: true };
 const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost:5001/api'
-  : `${window.location.origin}/api`;
+  : 'https://kpsports-rrfp.onrender.com/api';
 
 document.addEventListener('DOMContentLoaded', () => {
   if (cart.length === 0) {

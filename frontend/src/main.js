@@ -2,7 +2,7 @@ import { PRODUCTS as STATIC_PRODUCTS } from './products.js';
 
 const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost:5001/api'
-  : `${window.location.origin}/api`;
+  : 'https://kpsports-rrfp.onrender.com/api';
 
 // Global State
 let allProducts = [];   // products from DB or static fallback
