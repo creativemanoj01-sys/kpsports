@@ -1,0 +1,56 @@
+[
+  {
+    "_id": "mock_cricket_01",
+    "title": "AeroStrike Cricket Pro Jersey",
+    "category": "cricket",
+    "basePrice": 499,
+    "rating": 5,
+    "tag": "Best Seller",
+    "image": "/assetes/WhatsApp Image 2026-06-03 at 1.54.30 PM.jpeg",
+    "description": "Engineered for professional athletes. Sweat-wicking micro-mesh ensures comfort during long hours on the field.",
+    "features": [
+      "100% Micro-polyester Dry-fit fabric",
+      "Breathable side mesh panels",
+      "Fade-resistant sublimation printing"
+    ],
+    "isActive": true,
+    "createdAt": "2026-07-15T10:00:00.000Z",
+    "updatedAt": "2026-07-15T10:00:00.000Z"
+  },
+  {
+    "_id": "mock_football_01",
+    "title": "Striker Elite Football Jersey",
+    "category": "football",
+    "basePrice": 549,
+    "rating": 5,
+    "tag": "Trending",
+    "image": "/assetes/WhatsApp Image 2026-06-03 at 1.54.35 PM.jpeg",
+    "description": "High-durability football match kit designed for intense training sessions and tournaments.",
+    "features": [
+      "V-neck athletic collar",
+      "Anti-bacterial material treatment",
+      "Ribbed sleeve cuffs for flexible fit"
+    ],
+    "isActive": true,
+    "createdAt": "2026-07-15T11:00:00.000Z",
+    "updatedAt": "2026-07-15T11:00:00.000Z"
+  },
+  {
+    "_id": "mock_polo_01",
+    "title": "Classic Crest Sportswear Polo",
+    "category": "polo",
+    "basePrice": 399,
+    "rating": 4,
+    "tag": "Classic Style",
+    "image": "/assetes/WhatsApp Image 2026-06-03 at 1.54.40 PM.jpeg",
+    "description": "Sleek, collared polo shirt designed for premium team identity, coaching staff, and casual wear.",
+    "features": [
+      "Two-button clean placket",
+      "Premium honeycomb cotton-poly blend",
+      "Reflective accents on shoulders"
+    ],
+    "isActive": true,
+    "createdAt": "2026-07-15T12:00:00.000Z",
+    "updatedAt": "2026-07-16T08:28:51.972Z"
+  }
+]

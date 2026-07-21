@@ -1,6 +1,8 @@
 import { getProductById, getProductPriceForQty } from './products.js';
 
-const API_URL = 'http://localhost:5001/api';
+const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:5001/api'
+  : `${window.location.origin}/api`;
 
 // Global state for product page
 let product = null;
@@ -41,7 +43,7 @@ async function initProductPage() {
           basePrice: p.basePrice,
           rating: p.rating,
           tag: p.tag,
-          image: p.image.startsWith('/uploads/') ? `http://localhost:5001${p.image}` : p.image,
+          image: p.image.startsWith('/uploads/') ? `${API_URL.replace('/api', '')}${p.image}` : p.image,
           description: p.description,
           features: p.features || []
         };
@@ -101,7 +103,7 @@ function renderProductDetails() {
             <span>Discount</span>
           </div>
           <div class="tier-row">
-            <span>6 - 12 Pcs (MOQ)</span>
+            <span>12 Pcs (MOQ)</span>
             <span>₹${product.basePrice}</span>
             <span class="tag-default">Base Rate</span>
           </div>
@@ -167,15 +169,15 @@ function renderProductDetails() {
         <h3><i class="fa-solid fa-users"></i> 2. Player Roster & Quantities</h3>
         <div class="qty-setter-row" style="margin-top: 15px; margin-bottom: 20px;">
           <div class="qty-input-group">
-            <label for="detail-total-qty">Total Jerseys Required (Min 6)</label>
+            <label for="detail-total-qty">Total Jerseys Required (Min 12)</label>
             <div class="qty-stepper">
               <button type="button" id="qty-decrement-btn" class="stepper-btn"><i class="fa-solid fa-minus"></i></button>
-              <input type="number" id="detail-total-qty" min="6" value="${totalQty}" class="qty-number-input">
+              <input type="number" id="detail-total-qty" min="12" value="${totalQty}" class="qty-number-input">
               <button type="button" id="qty-increment-btn" class="stepper-btn"><i class="fa-solid fa-plus"></i></button>
             </div>
           </div>
           <div class="moq-warning-text" id="moq-warning" style="display: none;">
-            <i class="fa-solid fa-circle-exclamation"></i> Minimum order quantity is 6 pieces.
+            <i class="fa-solid fa-circle-exclamation"></i> Minimum order quantity is 12 pieces.
           </div>
         </div>
 
@@ -237,7 +239,7 @@ function renderProductDetails() {
         <div class="tc-checklist">
           <label class="tc-checkbox-label">
             <input type="checkbox" id="tc-check-moq" checked>
-            <span>I acknowledge this order meets the MOQ guidelines (6-12 pieces minimum).</span>
+            <span>I acknowledge this order meets the MOQ guidelines (12 pieces minimum).</span>
           </label>
           <label class="tc-checkbox-label">
             <input type="checkbox" id="tc-check-pay" checked>
@@ -329,10 +331,10 @@ function bindPageEvents() {
   // Quantity change handlers
   const onQtyChange = (val) => {
     let cleanVal = parseInt(val);
-    if (isNaN(cleanVal)) cleanVal = 6;
-    if (cleanVal < 6) {
+    if (isNaN(cleanVal)) cleanVal = 12;
+    if (cleanVal < 12) {
       document.getElementById('moq-warning').style.display = 'block';
-      cleanVal = 6;
+      cleanVal = 12;
     } else {
       document.getElementById('moq-warning').style.display = 'none';
     }
@@ -348,7 +350,7 @@ function bindPageEvents() {
   qtyInput.addEventListener('change', (e) => onQtyChange(e.target.value));
 
   decBtn.addEventListener('click', () => {
-    if (totalQty > 6) {
+    if (totalQty > 12) {
       onQtyChange(totalQty - 1);
     }
   });
@@ -446,7 +448,7 @@ function verifyAgreements() {
   const checkPay = document.getElementById('tc-check-pay');
 
   if (!checkMoq || !checkMoq.checked) {
-    alert('⚠️ You must acknowledge that the minimum order quantity (MOQ) is 6-12 pieces to place a custom sportswear order.');
+    alert('⚠️ You must acknowledge that the minimum order quantity (MOQ) is 12 pieces to place a custom sportswear order.');
     return false;
   }
   if (!checkPay || !checkPay.checked) {

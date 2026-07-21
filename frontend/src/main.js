@@ -1,6 +1,8 @@
 import { PRODUCTS as STATIC_PRODUCTS } from './products.js';
 
-const API_URL = 'http://localhost:5001/api';
+const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:5001/api'
+  : `${window.location.origin}/api`;
 
 // Global State
 let allProducts = [];   // products from DB or static fallback
@@ -124,10 +126,12 @@ function renderCatalog() {
     return `
       <div class="product-card">
         ${prod.tag ? `<span class="product-tag">${prod.tag}</span>` : ''}
-        <div class="product-image-box">
-          <img src="${prod.image}" alt="${prod.title}" loading="lazy"
-            onerror="this.style.opacity='0.3'">
-        </div>
+        <a href="${detailUrl}" class="product-image-link" style="display: block;">
+          <div class="product-image-box">
+            <img src="${prod.image}" alt="${prod.title}" loading="lazy"
+              onerror="this.style.opacity='0.3'">
+          </div>
+        </a>
         <div class="product-card-body">
           <span class="product-meta">${prod.category.toUpperCase()} WEAR</span>
           <a href="${detailUrl}" class="product-title-link">

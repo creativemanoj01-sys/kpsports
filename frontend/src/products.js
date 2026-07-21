@@ -96,7 +96,7 @@ export const PRODUCTS = [
     tag: 'Sublimated',
     image: '/assetes/WhatsApp Image 2026-06-03 at 1.54.49 PM (1).jpeg',
     description: 'Classic red and white team jersey with dynamic chevron prints. Fused sublimated inks won\'t wash off.',
-    features: ['100% hydrophobic mesh construction', 'Tailored athletic side styling', 'Elastic collar design for comfort', 'Minimum order starting from 6-12 sets']
+    features: ['100% hydrophobic mesh construction', 'Tailored athletic side styling', 'Elastic collar design for comfort', 'Minimum order starting from 12 sets']
   },
   {
     id: 'prod_10',
@@ -195,7 +195,7 @@ export const PRODUCTS = [
     tag: 'Pro-Fit',
     image: '/assetes/WhatsApp Image 2026-06-03 at 1.54.54 PM.jpeg',
     description: 'Bold red stripe football jersey with clean necklines. Engineered to enhance muscle movement on the field.',
-    features: ['Hydrophilic soft mesh weave', 'Double-reinforced sleeve hems', 'Vibrant printing with eco-friendly dyes', 'Min order starting from 6-12 pieces']
+    features: ['Hydrophilic soft mesh weave', 'Double-reinforced sleeve hems', 'Vibrant printing with eco-friendly dyes', 'Min order starting from 12 pieces']
   },
   {
     id: 'prod_19',
@@ -283,7 +283,7 @@ export const PRODUCTS = [
     tag: 'Full Set',
     image: '/assetes/WhatsApp Image 2026-06-03 at 1.54.58 PM (2).jpeg',
     description: 'Coordinated football set (jersey + matching orange shorts). Built for complete team branding.',
-    features: ['High durability sublimation kit', 'Lightweight polyester shorts with drawstrings', 'Comfort-stretch mesh panels', 'MOQ starting from 6-12 pieces']
+    features: ['High durability sublimation kit', 'Lightweight polyester shorts with drawstrings', 'Comfort-stretch mesh panels', 'MOQ starting from 12 pieces']
   },
   {
     id: 'prod_27',
@@ -316,7 +316,7 @@ export const PRODUCTS = [
     tag: 'Training Essential',
     image: '/assetes/WhatsApp Image 2026-06-03 at 1.54.59 PM.jpeg',
     description: 'Cobalt blue activewear training tee. Loose, comfortable fit for athletic conditioning and training drills.',
-    features: ['Hydrophobic quick-dry polyester', 'Chafing-resistant flat stitches', 'Lightweight activewear build', 'Bulk orders from 6-12 pcs']
+    features: ['Hydrophobic quick-dry polyester', 'Chafing-resistant flat stitches', 'Lightweight activewear build', 'Bulk orders starting from 12 pcs']
   },
   {
     id: 'prod_30',
@@ -349,7 +349,7 @@ export const PRODUCTS = [
     tag: 'VIP Design',
     image: '/assetes/WhatsApp Image 2026-06-03 at 1.55.01 PM (1).jpeg',
     description: 'Purple stripe football jersey with clean white neck accents. Represents elite club identity and royalty.',
-    features: ['Active ventilating dry-fit fabric', 'Full sublimated print layouts', 'Fade-free color infusion', 'MOQ starting from 6-12 pieces']
+    features: ['Active ventilating dry-fit fabric', 'Full sublimated print layouts', 'Fade-free color infusion', 'MOQ starting from 12 pieces']
   },
   {
     id: 'prod_33',
@@ -382,7 +382,7 @@ export const PRODUCTS = [
     tag: 'Vibrant Blue',
     image: '/assetes/WhatsApp Image 2026-06-03 at 1.55.02 PM (2).jpeg',
     description: 'Sky blue and navy gradient football jersey. Sublimated patterns represent modern club identities.',
-    features: ['100% dry-fit double mesh polyester', 'Loose-fitting athletic cut', 'Resistant to color running', 'Min order starting from 6-12 pieces']
+    features: ['100% dry-fit double mesh polyester', 'Loose-fitting athletic cut', 'Resistant to color running', 'Min order starting from 12 pieces']
   },
   {
     id: 'prod_36',
@@ -404,7 +404,7 @@ export const PRODUCTS = [
     tag: 'Full Set',
     image: '/assetes/WhatsApp Image 2026-06-03 at 1.55.03 PM (1).jpeg',
     description: 'Premium royal blue tracksuit set. Matching jacket and track pants with custom team embroidery options.',
-    features: ['Dual-knit fleece-spandex stretch material', 'Side zipper pockets on jacket & pants', 'Custom name printing option on back', 'Minimum order starting from 6-12 sets']
+    features: ['Dual-knit fleece-spandex stretch material', 'Side zipper pockets on jacket & pants', 'Custom name printing option on back', 'Minimum order starting from 12 sets']
   },
   {
     id: 'prod_38',
@@ -437,7 +437,7 @@ export const PRODUCTS = [
     tag: 'Elite Tracksuit',
     image: '/assetes/WhatsApp Image 2026-06-03 at 1.55.04 PM.jpeg',
     description: 'Forest green premium performance tracksuit. Extremely comfortable, flexible, and premium look.',
-    features: ['Heavyweight stretch mesh lining', 'Premium metal zippers', 'Custom embroidered team logos', 'MOQ of 6-12 pieces applies']
+    features: ['Heavyweight stretch mesh lining', 'Premium metal zippers', 'Custom embroidered team logos', 'MOQ of 12 pieces applies']
   }
 ];
 
@@ -449,5 +449,5 @@ export function getProductPriceForQty(basePrice, qty) {
   if (qty >= 100) return basePrice * 0.85; // 15% discount for 100+ items
   if (qty >= 50) return basePrice * 0.90;  // 10% discount for 50-99 items
   if (qty >= 13) return basePrice * 0.95;  // 5% discount for 13-49 items
-  return basePrice; // Base price for 6-12 items
+  return basePrice; // Base price for 12 items
 }

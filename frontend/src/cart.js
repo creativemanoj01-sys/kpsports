@@ -15,7 +15,7 @@ function renderCartPage() {
       <div class="empty-cart-view">
         <i class="fa-solid fa-basket-shopping empty-icon"></i>
         <h3>Your Shopping Bag is Empty</h3>
-        <p>KP Sports is a bulk-only teamwear manufacturer. Please select a design from our catalog and customize it for your team (MOQ 6-12 pieces).</p>
+        <p>KP Sports is a bulk-only teamwear manufacturer. Please select a design from our catalog and customize it for your team (MOQ 12 pieces minimum).</p>
         <a href="index.html#catalog" class="btn btn-primary">Browse Catalog Collection</a>
       </div>
     `;

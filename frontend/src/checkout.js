@@ -1,6 +1,8 @@
 let cart = JSON.parse(localStorage.getItem('bo_cart')) || [];
 let paymentConfig = { keyId: 'rzp_test_mockkeyid12345', isDemoMode: true };
-const API_URL = 'http://localhost:5001/api'; // Matches the node backend port
+const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:5001/api'
+  : `${window.location.origin}/api`;
 
 document.addEventListener('DOMContentLoaded', () => {
   if (cart.length === 0) {
@@ -212,7 +214,55 @@ function resetPayBtn(btn, amount) {
   btn.innerHTML = `<i class="fa-solid fa-lock"></i> Pay 50% Booking Deposit ₹${amount.toFixed(2)}`;
 }
 
-function handlePaymentSuccess(paymentId, customerName, amountPaid) {
+async function handlePaymentSuccess(paymentId, customerName, amountPaid) {
+  // Collect checkout details before clearing the cart
+  const customerEmail = document.getElementById('shipping-email').value;
+  const customerPhone = document.getElementById('shipping-phone').value;
+  const shippingAddress = document.getElementById('shipping-address').value;
+  const subtotalVal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const gstVal = subtotalVal * 0.18;
+  const grandTotal = subtotalVal + gstVal;
+  const orderId = 'ORD-' + Date.now();
+
+  const orderData = {
+    orderId,
+    customerName,
+    customerEmail,
+    customerPhone,
+    shippingAddress,
+    items: cart.map(item => ({
+      title: item.title,
+      image: item.image,
+      price: item.price,
+      quantity: item.quantity,
+      teamName: item.teamName,
+      sponsorLogo: item.sponsorLogo,
+      playerRoster: item.playerRoster || []
+    })),
+    subtotal: subtotalVal,
+    gst: gstVal,
+    grandTotal: grandTotal,
+    amountPaid: amountPaid,
+    paymentId: paymentId,
+    paymentStatus: 'Paid',
+    status: 'Pending'
+  };
+
+  try {
+    const res = await fetch(`${API_URL}/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(orderData)
+    });
+    if (!res.ok) {
+      console.error('Failed to save order to database:', await res.text());
+    } else {
+      console.log('✅ Order saved to database successfully!');
+    }
+  } catch (error) {
+    console.error('Error saving order to backend:', error);
+  }
+
   // Clear cart
   cart = [];
   localStorage.setItem('bo_cart', JSON.stringify(cart));

@@ -14,8 +14,52 @@
 </head>
 <body class="vip-dark-theme">
 
+  <!-- Beautiful Admin Login Screen -->
+  <div id="admin-login-screen" style="display: none; min-height: 100vh; background: radial-gradient(circle at center, #111827 0%, #030712 100%); justify-content: center; align-items: center; padding: 20px; font-family: 'Outfit', sans-serif;">
+    <div style="background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); padding: 40px; border-radius: 16px; width: 100%; max-width: 420px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 0 30px rgba(245, 158, 11, 0.05); text-align: center; position: relative; overflow: hidden;">
+      
+      <!-- Top decorative glowing accent -->
+      <div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #F59E0B, #FFAE33);"></div>
+      
+      <!-- Logo / Header -->
+      <div style="margin-bottom: 30px;">
+        <div style="font-size: 32px; font-weight: 900; color: #FFFFFF; letter-spacing: -1px; display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
+          <span style="color: #F59E0B; background: rgba(245, 158, 11, 0.1); width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.2);"><i class="fa-solid fa-shield-halved" style="font-size: 20px;"></i></span>
+          <span>KP<span style="color: #F59E0B;">Sports</span></span>
+        </div>
+        <p style="color: #94A3B8; font-size: 14px; margin-top: 10px;">Security Gateway — Administrator Portal</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="admin-login-form" style="display: flex; flex-direction: column; gap: 20px;">
+        <div style="text-align: left;">
+          <label for="login-pin" style="display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #94A3B8; margin-bottom: 8px;">Enter Admin Password / PIN</label>
+          <div style="position: relative;">
+            <input type="password" id="login-pin" placeholder="••••••••" required style="width: 100%; padding: 12px 14px 12px 42px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: #FFFFFF; font-size: 16px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;">
+            <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748B;"><i class="fa-solid fa-lock"></i></span>
+          </div>
+        </div>
+
+        <div id="login-error-msg" style="display: none; color: #EF4444; font-size: 13px; text-align: left; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.15); padding: 10px 12px; border-radius: 6px;">
+          <i class="fa-solid fa-circle-exclamation" style="margin-right: 6px;"></i> Incorrect PIN. Please try again.
+        </div>
+
+        <button type="submit" style="width: 100%; padding: 12px; background: #F59E0B; color: #0B132B; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; transition: background 0.2s, transform 0.1s; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <i class="fa-solid fa-right-to-bracket"></i> Authenticate
+        </button>
+      </form>
+
+      <!-- Back to website link -->
+      <div style="margin-top: 25px; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 20px;">
+        <a href="index.html" style="color: #64748B; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s;">
+          <i class="fa-solid fa-arrow-left"></i> Back to Main Website
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Top Bar -->
-  <div class="top-bar" style="display:flex; justify-content:space-between; align-items:center; padding: 0 24px;">
+  <div class="top-bar" id="admin-top-bar" style="display:none; justify-content:space-between; align-items:center; padding: 0 24px;">
     <span><i class="fa-solid fa-shield-halved"></i> <strong>KP Sports Admin Dashboard</strong> — Manage Products & Catalog</span>
     <a href="index.html" style="color: var(--accent-amber); font-size:12px; font-weight:600;">
       <i class="fa-solid fa-arrow-left"></i> Back to Website
@@ -23,7 +67,7 @@
   </div>
 
   <!-- Admin Layout -->
-  <div class="admin-layout">
+  <div class="admin-layout" id="admin-layout-container" style="display:none;">
 
     <!-- Sidebar Navigation -->
     <aside class="admin-sidebar">
@@ -47,6 +91,12 @@
         </button>
         <button class="admin-nav-item" data-tab="manage-products" onclick="switchTab('manage-products', this)">
           <i class="fa-solid fa-box-open"></i> Manage Products
+        </button>
+        <button class="admin-nav-item" data-tab="manage-orders" onclick="switchTab('manage-orders', this)">
+          <i class="fa-solid fa-receipt"></i> Manage Orders
+        </button>
+        <button class="admin-nav-item" id="admin-logout-btn" style="color: #EF4444; width: 100%; border: none; background: none; cursor: pointer; text-align: left; font-family: inherit;">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
         </button>
       </div>
 
@@ -102,6 +152,37 @@
           </div>
         </div>
 
+        <div class="admin-stats-row" style="margin-top: 20px;">
+          <div class="stat-card">
+            <div class="stat-icon red" style="background: rgba(239, 68, 68, 0.08); color: #EF4444;"><i class="fa-solid fa-receipt"></i></div>
+            <div class="stat-info">
+              <h4 id="stat-orders">—</h4>
+              <p>Total Orders</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="stat-info">
+              <h4 id="stat-orders-pending">—</h4>
+              <p>Pending Orders</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <div class="stat-info">
+              <h4 id="stat-revenue">—</h4>
+              <p>Advance Collected</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-truck-fast"></i></div>
+            <div class="stat-info">
+              <h4 id="stat-orders-shipped">—</h4>
+              <p>Shipped / Delivered</p>
+            </div>
+          </div>
+        </div>
+
         <!-- DB Connection Info Card -->
         <div class="admin-form-card" style="margin-bottom: 24px;">
           <div class="admin-form-header">
@@ -153,13 +234,13 @@
       <!-- TAB: Add Product -->
       <!-- ============================================================ -->
       <div id="tab-add-product" class="admin-panel">
-        <h1 class="admin-page-title">Add New Product</h1>
-        <p class="admin-page-subtitle">Upload product details and image — saved directly to MongoDB.</p>
+        <h1 class="admin-page-title" id="add-product-page-title">Add New Product</h1>
+        <p class="admin-page-subtitle" id="add-product-page-subtitle">Upload product details and image — saved directly to MongoDB.</p>
 
         <div class="admin-form-card">
           <div class="admin-form-header">
-            <i class="fa-solid fa-circle-plus"></i>
-            <h3>Product Information</h3>
+            <i class="fa-solid fa-circle-plus" id="add-product-form-icon"></i>
+            <h3 id="add-product-form-title">Product Information</h3>
           </div>
           <div class="admin-form-body">
             <form id="add-product-form" enctype="multipart/form-data">
@@ -311,6 +392,58 @@
                 <tr><td colspan="6" style="text-align:center; padding:50px; color:#475569;">
                   <i class="fa-solid fa-circle-notch fa-spin" style="font-size:24px; margin-bottom:10px; display:block;"></i>
                   Loading products...
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- TAB: Manage Orders -->
+      <!-- ============================================================ -->
+      <div id="tab-manage-orders" class="admin-panel">
+        <h1 class="admin-page-title">Manage Orders</h1>
+        <p class="admin-page-subtitle">View customized jerseys, track Razorpay advance payments, and update order status.</p>
+
+        <div class="admin-table-card">
+          <div class="admin-table-header">
+            <h3>
+              <i class="fa-solid fa-receipt" style="color:var(--accent-amber); margin-right:8px;"></i>
+              All Orders <span id="orders-count-label" style="font-size:13px; color:#64748B; font-weight:400;">(0 total)</span>
+            </h3>
+            <div class="admin-table-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="admin-order-search" placeholder="Search customer or ID..." oninput="filterAdminOrders()">
+            </div>
+          </div>
+
+          <!-- Order filter status buttons -->
+          <div style="padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.04); display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="filter-btn active" data-status="all" onclick="filterOrderCat(this)">All</button>
+            <button class="filter-btn" data-status="Pending" onclick="filterOrderCat(this)">Pending</button>
+            <button class="filter-btn" data-status="Processing" onclick="filterOrderCat(this)">Processing</button>
+            <button class="filter-btn" data-status="Shipped" onclick="filterOrderCat(this)">Shipped</button>
+            <button class="filter-btn" data-status="Delivered" onclick="filterOrderCat(this)">Delivered</button>
+            <button class="filter-btn" data-status="Cancelled" onclick="filterOrderCat(this)">Cancelled</button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="admin-products-table">
+              <thead>
+                <tr>
+                  <th style="width:20%">Order ID</th>
+                  <th style="width:25%">Customer</th>
+                  <th style="width:25%">Items Details</th>
+                  <th>Advance Paid</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="manage-orders-tbody">
+                <tr><td colspan="6" style="text-align:center; padding:50px; color:#475569;">
+                  <i class="fa-solid fa-circle-notch fa-spin" style="font-size:24px; margin-bottom:10px; display:block;"></i>
+                  Loading orders...
                 </td></tr>
               </tbody>
             </table>

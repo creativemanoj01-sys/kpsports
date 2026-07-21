@@ -1,0 +1,46 @@
+[
+  {
+    "_id": "mock_order_01",
+    "orderId": "KP-90214",
+    "customerName": "Rohan Sharma",
+    "customerEmail": "rohan.sharma@gmail.com",
+    "customerPhone": "+91 98765 43210",
+    "shippingAddress": "Flat 402, Sunshine Heights, Bandra West, Mumbai, MH - 400050",
+    "items": [
+      {
+        "productId": "mock_cricket_01",
+        "title": "AeroStrike Cricket Pro Jersey",
+        "quantity": 3,
+        "price": 499,
+        "teamName": "Bandra Gladiators",
+        "sponsorLogo": "Pepsi Co.",
+        "playerRoster": [
+          {
+            "name": "Rohan S.",
+            "number": 10,
+            "size": "L"
+          },
+          {
+            "name": "Aarav K.",
+            "number": 7,
+            "size": "M"
+          },
+          {
+            "name": "Vikram S.",
+            "number": 9,
+            "size": "XL"
+          }
+        ]
+      }
+    ],
+    "subtotal": 1497,
+    "gst": 269.46,
+    "grandTotal": 1766.46,
+    "amountPaid": 1000,
+    "paymentId": "pay_mock_178419",
+    "paymentStatus": "Paid",
+    "status": "Pending",
+    "createdAt": "2026-07-16T04:30:00.000Z",
+    "updatedAt": "2026-07-16T04:30:00.000Z"
+  }
+]

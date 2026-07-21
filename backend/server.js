@@ -25,6 +25,32 @@ if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 app.use('/uploads', express.static(uploadsDir));
 
 // ─────────────────────────────────────────
+// Local Fallback JSON Database Setup
+// ─────────────────────────────────────────
+const DATA_DIR = path.join(__dirname, 'data');
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+
+const productsFile = path.join(DATA_DIR, 'products.json');
+const ordersFile = path.join(DATA_DIR, 'orders.json');
+
+if (!fs.existsSync(productsFile)) fs.writeFileSync(productsFile, JSON.stringify([], null, 2));
+if (!fs.existsSync(ordersFile)) fs.writeFileSync(ordersFile, JSON.stringify([], null, 2));
+
+function readJsonFile(filePath) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch (err) {
+    return [];
+  }
+}
+
+function writeJsonFile(filePath, data) {
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+}
+
+const useMongo = () => mongoose.connection.readyState === 1;
+
+// ─────────────────────────────────────────
 // MongoDB Connection
 // ─────────────────────────────────────────
 const MONGO_URI = process.env.MONGO_URI || '';
@@ -34,7 +60,7 @@ if (MONGO_URI) {
     .then(() => console.log('✅ MongoDB connected successfully.'))
     .catch(err => console.error('❌ MongoDB connection error:', err.message));
 } else {
-  console.log('⚠️  MONGO_URI not set in .env — running without database (products API disabled).');
+  console.log('⚠️  MONGO_URI not set in .env — running on local file database fallback.');
 }
 
 // ─────────────────────────────────────────
@@ -82,9 +108,10 @@ const upload = multer({
 });
 
 // ─────────────────────────────────────────
-// Product Model (lazy require after mongoose connect)
+// Product & Order Models (lazy require after mongoose connect)
 // ─────────────────────────────────────────
 const Product = require('./models/Product');
+const Order = require('./models/Order');
 
 // ─────────────────────────────────────────
 // API: Config
@@ -93,8 +120,35 @@ app.get('/api/config', (req, res) => {
   res.json({
     keyId: keyId || 'rzp_test_mockkeyid12345',
     isDemoMode: !razorpay,
-    dbConnected: mongoose.connection.readyState === 1
+    dbConnected: useMongo(),
+    localFallback: true
   });
+});
+
+// ─────────────────────────────────────────
+// Admin Authentication Middleware & Login
+// ─────────────────────────────────────────
+const adminAuth = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+  const expectedToken = crypto.createHash('sha256').update(adminPassword).digest('hex');
+
+  if (authHeader && authHeader === `Bearer ${expectedToken}`) {
+    next();
+  } else {
+    res.status(401).json({ error: 'Unauthorized: Invalid admin credentials.' });
+  }
+};
+
+app.post('/api/admin/login', (req, res) => {
+  const { password } = req.body;
+  const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+  if (password === adminPassword) {
+    const token = crypto.createHash('sha256').update(adminPassword).digest('hex');
+    res.json({ success: true, token });
+  } else {
+    res.status(401).json({ success: false, error: 'Incorrect administrator password.' });
+  }
 });
 
 // ─────────────────────────────────────────
@@ -104,16 +158,27 @@ app.get('/api/config', (req, res) => {
 // GET /api/products — list all active products
 app.get('/api/products', async (req, res) => {
   try {
-    if (mongoose.connection.readyState !== 1) {
-      return res.status(503).json({ error: 'Database not connected', products: [] });
-    }
     const { category, search } = req.query;
-    const filter = { isActive: true };
-    if (category && category !== 'all') filter.category = category;
-    if (search) filter.title = { $regex: search, $options: 'i' };
 
-    const products = await Product.find(filter).sort({ createdAt: -1 });
-    res.json({ products });
+    if (useMongo()) {
+      const filter = { isActive: true };
+      if (category && category !== 'all') filter.category = category;
+      if (search) filter.title = { $regex: search, $options: 'i' };
+
+      const products = await Product.find(filter).sort({ createdAt: -1 });
+      return res.json({ products });
+    } else {
+      let products = readJsonFile(productsFile);
+      products = products.filter(p => p.isActive !== false);
+      if (category && category !== 'all') {
+        products = products.filter(p => p.category === category);
+      }
+      if (search) {
+        products = products.filter(p => p.title.toLowerCase().includes(search.toLowerCase()));
+      }
+      products.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      return res.json({ products });
+    }
   } catch (error) {
     console.error('GET /api/products error:', error);
     res.status(500).json({ error: error.message });
@@ -123,20 +188,24 @@ app.get('/api/products', async (req, res) => {
 // GET /api/products/:id — single product
 app.get('/api/products/:id', async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
-    if (!product) return res.status(404).json({ error: 'Product not found' });
-    res.json({ product });
+    if (useMongo()) {
+      const product = await Product.findById(req.params.id);
+      if (!product) return res.status(404).json({ error: 'Product not found' });
+      return res.json({ product });
+    } else {
+      const products = readJsonFile(productsFile);
+      const product = products.find(p => p._id === req.params.id);
+      if (!product) return res.status(404).json({ error: 'Product not found' });
+      return res.json({ product });
+    }
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
 // POST /api/products — create product (with image upload)
-app.post('/api/products', upload.single('image'), async (req, res) => {
+app.post('/api/products', adminAuth, upload.single('image'), async (req, res) => {
   try {
-    if (mongoose.connection.readyState !== 1) {
-      return res.status(503).json({ error: 'Database not connected' });
-    }
     if (!req.file) return res.status(400).json({ error: 'Product image is required' });
 
     const { title, category, basePrice, rating, tag, description, features } = req.body;
@@ -152,20 +221,42 @@ app.post('/api/products', upload.single('image'), async (req, res) => {
       }
     }
 
-    const product = new Product({
-      title,
-      category,
-      basePrice: parseFloat(basePrice),
-      rating: parseInt(rating) || 5,
-      tag: tag || '',
-      image: imageUrl,
-      description,
-      features: parsedFeatures
-    });
+    if (useMongo()) {
+      const product = new Product({
+        title,
+        category,
+        basePrice: parseFloat(basePrice),
+        rating: parseInt(rating) || 5,
+        tag: tag || '',
+        image: imageUrl,
+        description,
+        features: parsedFeatures
+      });
 
-    await product.save();
-    console.log(`✅ Product created: ${product.title} (${product._id})`);
-    res.status(201).json({ success: true, product });
+      await product.save();
+      console.log(`✅ Product created: ${product.title} (${product._id})`);
+      return res.status(201).json({ success: true, product });
+    } else {
+      const product = {
+        _id: 'local_prod_' + Math.random().toString(36).substring(2, 15),
+        title,
+        category,
+        basePrice: parseFloat(basePrice),
+        rating: parseInt(rating) || 5,
+        tag: tag || '',
+        image: imageUrl,
+        description,
+        features: parsedFeatures,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      const products = readJsonFile(productsFile);
+      products.push(product);
+      writeJsonFile(productsFile, products);
+      console.log(`✅ Product created (Local JSON): ${product.title} (${product._id})`);
+      return res.status(201).json({ success: true, product });
+    }
   } catch (error) {
     console.error('POST /api/products error:', error);
     // Remove uploaded file if save failed
@@ -177,40 +268,77 @@ app.post('/api/products', upload.single('image'), async (req, res) => {
 });
 
 // PUT /api/products/:id — update product
-app.put('/api/products/:id', upload.single('image'), async (req, res) => {
+app.put('/api/products/:id', adminAuth, upload.single('image'), async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
-    if (!product) return res.status(404).json({ error: 'Product not found' });
-
     const { title, category, basePrice, rating, tag, description, features, isActive } = req.body;
 
-    if (title) product.title = title;
-    if (category) product.category = category;
-    if (basePrice) product.basePrice = parseFloat(basePrice);
-    if (rating) product.rating = parseInt(rating);
-    if (tag !== undefined) product.tag = tag;
-    if (description) product.description = description;
-    if (isActive !== undefined) product.isActive = isActive === 'true';
+    if (useMongo()) {
+      const product = await Product.findById(req.params.id);
+      if (!product) return res.status(404).json({ error: 'Product not found' });
 
-    if (features) {
-      try {
-        product.features = JSON.parse(features);
-      } catch {
-        product.features = features.split(',').map(f => f.trim()).filter(Boolean);
+      if (title) product.title = title;
+      if (category) product.category = category;
+      if (basePrice) product.basePrice = parseFloat(basePrice);
+      if (rating) product.rating = parseInt(rating);
+      if (tag !== undefined) product.tag = tag;
+      if (description) product.description = description;
+      if (isActive !== undefined) product.isActive = isActive === 'true';
+
+      if (features) {
+        try {
+          product.features = JSON.parse(features);
+        } catch {
+          product.features = features.split(',').map(f => f.trim()).filter(Boolean);
+        }
       }
-    }
 
-    if (req.file) {
-      // Delete old image file if it's from uploads
-      if (product.image.startsWith('/uploads/')) {
-        const oldPath = path.join(uploadsDir, path.basename(product.image));
-        fs.unlink(oldPath, () => { });
+      if (req.file) {
+        // Delete old image file if it's from uploads
+        if (product.image.startsWith('/uploads/')) {
+          const oldPath = path.join(uploadsDir, path.basename(product.image));
+          fs.unlink(oldPath, () => { });
+        }
+        product.image = `/uploads/${req.file.filename}`;
       }
-      product.image = `/uploads/${req.file.filename}`;
-    }
 
-    await product.save();
-    res.json({ success: true, product });
+      await product.save();
+      return res.json({ success: true, product });
+    } else {
+      const products = readJsonFile(productsFile);
+      const idx = products.findIndex(p => p._id === req.params.id);
+      if (idx === -1) return res.status(404).json({ error: 'Product not found' });
+
+      const product = products[idx];
+      if (title) product.title = title;
+      if (category) product.category = category;
+      if (basePrice) product.basePrice = parseFloat(basePrice);
+      if (rating) product.rating = parseInt(rating);
+      if (tag !== undefined) product.tag = tag;
+      if (description) product.description = description;
+      if (isActive !== undefined) product.isActive = isActive === 'true';
+
+      if (features) {
+        try {
+          product.features = JSON.parse(features);
+        } catch {
+          product.features = features.split(',').map(f => f.trim()).filter(Boolean);
+        }
+      }
+
+      if (req.file) {
+        // Delete old image file if it's from uploads
+        if (product.image.startsWith('/uploads/')) {
+          const oldPath = path.join(uploadsDir, path.basename(product.image));
+          fs.unlink(oldPath, () => { });
+        }
+        product.image = `/uploads/${req.file.filename}`;
+      }
+
+      product.updatedAt = new Date().toISOString();
+      products[idx] = product;
+      writeJsonFile(productsFile, products);
+      return res.json({ success: true, product });
+    }
   } catch (error) {
     console.error('PUT /api/products/:id error:', error);
     res.status(400).json({ error: error.message });
@@ -218,20 +346,37 @@ app.put('/api/products/:id', upload.single('image'), async (req, res) => {
 });
 
 // DELETE /api/products/:id — soft delete (sets isActive: false)
-app.delete('/api/products/:id', async (req, res) => {
+app.delete('/api/products/:id', adminAuth, async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
-    if (!product) return res.status(404).json({ error: 'Product not found' });
+    if (useMongo()) {
+      const product = await Product.findById(req.params.id);
+      if (!product) return res.status(404).json({ error: 'Product not found' });
 
-    // Hard delete: remove from DB and delete image file
-    if (product.image.startsWith('/uploads/')) {
-      const imgPath = path.join(uploadsDir, path.basename(product.image));
-      fs.unlink(imgPath, () => { });
+      // Hard delete: remove from DB and delete image file
+      if (product.image.startsWith('/uploads/')) {
+        const imgPath = path.join(uploadsDir, path.basename(product.image));
+        fs.unlink(imgPath, () => { });
+      }
+
+      await Product.deleteOne({ _id: req.params.id });
+      console.log(`🗑️  Product deleted: ${product.title}`);
+      return res.json({ success: true, message: 'Product deleted successfully' });
+    } else {
+      const products = readJsonFile(productsFile);
+      const idx = products.findIndex(p => p._id === req.params.id);
+      if (idx === -1) return res.status(404).json({ error: 'Product not found' });
+
+      const product = products[idx];
+      if (product.image.startsWith('/uploads/')) {
+        const imgPath = path.join(uploadsDir, path.basename(product.image));
+        fs.unlink(imgPath, () => { });
+      }
+
+      products.splice(idx, 1);
+      writeJsonFile(productsFile, products);
+      console.log(`🗑️  Product deleted (Local JSON): ${product.title}`);
+      return res.json({ success: true, message: 'Product deleted successfully' });
     }
-
-    await Product.deleteOne({ _id: req.params.id });
-    console.log(`🗑️  Product deleted: ${product.title}`);
-    res.json({ success: true, message: 'Product deleted successfully' });
   } catch (error) {
     console.error('DELETE /api/products/:id error:', error);
     res.status(500).json({ error: error.message });
@@ -287,6 +432,157 @@ app.post('/api/verify-payment', (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+// ─────────────────────────────────────────
+// API: Orders CRUD
+// ─────────────────────────────────────────
+
+// GET /api/orders — list all orders
+app.get('/api/orders', adminAuth, async (req, res) => {
+  try {
+    if (useMongo()) {
+      const orders = await Order.find().sort({ createdAt: -1 });
+      return res.json({ orders });
+    } else {
+      const orders = readJsonFile(ordersFile);
+      orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      return res.json({ orders });
+    }
+  } catch (error) {
+    console.error('GET /api/orders error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET /api/orders/:id — single order
+app.get('/api/orders/:id', adminAuth, async (req, res) => {
+  try {
+    if (useMongo()) {
+      const order = await Order.findById(req.params.id);
+      if (!order) return res.status(404).json({ error: 'Order not found' });
+      return res.json({ order });
+    } else {
+      const orders = readJsonFile(ordersFile);
+      const order = orders.find(o => o._id === req.params.id);
+      if (!order) return res.status(404).json({ error: 'Order not found' });
+      return res.json({ order });
+    }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /api/orders — create new order
+app.post('/api/orders', async (req, res) => {
+  try {
+    const {
+      orderId, customerName, customerEmail, customerPhone, shippingAddress,
+      items, subtotal, gst, grandTotal, amountPaid, paymentId, paymentStatus, status
+    } = req.body;
+
+    if (useMongo()) {
+      const newOrder = new Order({
+        orderId, customerName, customerEmail, customerPhone, shippingAddress,
+        items, subtotal, gst, grandTotal, amountPaid, paymentId,
+        paymentStatus: paymentStatus || 'Paid', status: status || 'Pending'
+      });
+
+      await newOrder.save();
+      console.log(`✅ Order saved in MongoDB: ID ${newOrder.orderId}`);
+      return res.status(201).json({ success: true, order: newOrder });
+    } else {
+      const newOrder = {
+        _id: 'local_order_' + Math.random().toString(36).substring(2, 15),
+        orderId, customerName, customerEmail, customerPhone, shippingAddress,
+        items, subtotal, gst, grandTotal, amountPaid, paymentId,
+        paymentStatus: paymentStatus || 'Paid', status: status || 'Pending',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      const orders = readJsonFile(ordersFile);
+      orders.push(newOrder);
+      writeJsonFile(ordersFile, orders);
+      console.log(`✅ Order saved in Local JSON: ID ${newOrder.orderId}`);
+      return res.status(201).json({ success: true, order: newOrder });
+    }
+  } catch (error) {
+    console.error('POST /api/orders error:', error);
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// PUT /api/orders/:id — update order status
+app.put('/api/orders/:id', adminAuth, async (req, res) => {
+  try {
+    const { status, paymentStatus, shippingAddress } = req.body;
+
+    if (useMongo()) {
+      const order = await Order.findById(req.params.id);
+      if (!order) return res.status(404).json({ error: 'Order not found' });
+
+      if (status) order.status = status;
+      if (paymentStatus) order.paymentStatus = paymentStatus;
+      if (shippingAddress) order.shippingAddress = shippingAddress;
+
+      await order.save();
+      return res.json({ success: true, order });
+    } else {
+      const orders = readJsonFile(ordersFile);
+      const idx = orders.findIndex(o => o._id === req.params.id);
+      if (idx === -1) return res.status(404).json({ error: 'Order not found' });
+
+      const order = orders[idx];
+      if (status) order.status = status;
+      if (paymentStatus) order.paymentStatus = paymentStatus;
+      if (shippingAddress) order.shippingAddress = shippingAddress;
+
+      order.updatedAt = new Date().toISOString();
+      orders[idx] = order;
+      writeJsonFile(ordersFile, orders);
+      return res.json({ success: true, order });
+    }
+  } catch (error) {
+    console.error('PUT /api/orders/:id error:', error);
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// DELETE /api/orders/:id — delete order
+app.delete('/api/orders/:id', adminAuth, async (req, res) => {
+  try {
+    if (useMongo()) {
+      const order = await Order.findByIdAndDelete(req.params.id);
+      if (!order) return res.status(404).json({ error: 'Order not found' });
+      console.log(`🗑️ Order deleted: ${order.orderId}`);
+      return res.json({ success: true, message: 'Order deleted successfully' });
+    } else {
+      const orders = readJsonFile(ordersFile);
+      const idx = orders.findIndex(o => o._id === req.params.id);
+      if (idx === -1) return res.status(404).json({ error: 'Order not found' });
+
+      orders.splice(idx, 1);
+      writeJsonFile(ordersFile, orders);
+      console.log(`🗑️ Order deleted (Local JSON): ${req.params.id}`);
+      return res.json({ success: true, message: 'Order deleted successfully' });
+    }
+  } catch (error) {
+    console.error('DELETE /api/orders/:id error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Serve frontend built files statically in production
+const frontendDist = path.join(__dirname, '../frontend/dist');
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  // Catch-all route to serve index.html for Vite client-side routing
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+      return next();
+    }
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
 
 // ─────────────────────────────────────────
 // Start Server

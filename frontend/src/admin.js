@@ -1,18 +1,92 @@
-const API_URL = 'http://localhost:5001/api';
+const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:5001/api'
+  : `${window.location.origin}/api`;
 
-// All products fetched from DB
+// Cached state
 let allAdminProducts = [];
+let allAdminOrders = [];
 let adminCategoryFilter = 'all';
+let adminOrderStatusFilter = 'all';
+let editingProductId = null;
 
 // ─────────────────────────────────────────
-// Init
+// Init & Security Gate Check
 // ─────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
-  await checkDbStatus();
-  await loadDashboardStats();
-  await loadManageProducts();
-  bindAddProductForm();
+  const token = localStorage.getItem('kpsports_admin_token');
+  if (!token) {
+    showLoginScreen();
+  } else {
+    showDashboard();
+    await checkDbStatus();
+    await loadDashboardStats();
+    await loadManageProducts();
+    await loadManageOrders();
+    bindAddProductForm();
+  }
+  bindLoginForm();
+  bindLogoutButton();
 });
+
+function showLoginScreen() {
+  document.getElementById('admin-login-screen').style.display = 'flex';
+  document.getElementById('admin-top-bar').style.display = 'none';
+  document.getElementById('admin-layout-container').style.display = 'none';
+}
+
+function showDashboard() {
+  document.getElementById('admin-login-screen').style.display = 'none';
+  document.getElementById('admin-top-bar').style.display = 'flex';
+  document.getElementById('admin-layout-container').style.display = '';
+}
+
+function bindLoginForm() {
+  const form = document.getElementById('admin-login-form');
+  if (!form) return;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pin = document.getElementById('login-pin').value;
+    const errorMsg = document.getElementById('login-error-msg');
+    
+    try {
+      const res = await fetch(`${API_URL}/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pin })
+      });
+      
+      const data = await res.json();
+      if (res.ok && data.success) {
+        localStorage.setItem('kpsports_admin_token', data.token);
+        errorMsg.style.display = 'none';
+        showDashboard();
+        // Load data now
+        await checkDbStatus();
+        await loadDashboardStats();
+        await loadManageProducts();
+        await loadManageOrders();
+        bindAddProductForm();
+      } else {
+        errorMsg.style.display = 'block';
+        errorMsg.textContent = data.error || 'Incorrect PIN.';
+      }
+    } catch (err) {
+      errorMsg.style.display = 'block';
+      errorMsg.textContent = 'Cannot connect to backend server.';
+    }
+  });
+}
+
+function bindLogoutButton() {
+  const logoutBtn = document.getElementById('admin-logout-btn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('kpsports_admin_token');
+      window.location.reload();
+    });
+  }
+}
 
 // ─────────────────────────────────────────
 // Tab Switching
@@ -30,8 +104,10 @@ window.switchTab = function (tabName, btn) {
   // Activate button
   if (btn) btn.classList.add('active');
 
-  // Reload manage table when switching to it
+  // Reload when switching
   if (tabName === 'manage-products') loadManageProducts();
+  if (tabName === 'manage-orders') loadManageOrders();
+  if (tabName === 'dashboard') loadDashboardStats();
 };
 
 // ─────────────────────────────────────────
@@ -51,7 +127,15 @@ async function checkDbStatus() {
       if (infoBlock) infoBlock.innerHTML = `
         <span style="color:#10B981;"><i class="fa-solid fa-circle-check"></i></span>
         <strong style="color:#FFFFFF;"> MongoDB Atlas is connected.</strong><br>
-        Products will be saved to and loaded from your database.
+        Products and custom customer orders will be saved to and loaded from your database.
+      `;
+    } else if (data.localFallback) {
+      badge.innerHTML = `<i class="fa-solid fa-circle" style="font-size:8px; color:#3B82F6;"></i> Offline Database (JSON)`;
+      badge.style.color = '#3B82F6';
+      if (infoBlock) infoBlock.innerHTML = `
+        <span style="color:#3B82F6;"><i class="fa-solid fa-circle-info"></i></span>
+        <strong style="color:#FFFFFF;"> Running on local database fallback.</strong><br>
+        MongoDB is offline. Products and custom customer orders are saved locally in the <code style="color:#FFF;">backend/data/</code> folder.
       `;
     } else {
       badge.innerHTML = `<i class="fa-solid fa-circle" style="font-size:8px; color:#EF4444;"></i> DB Not Connected`;
@@ -78,10 +162,11 @@ async function checkDbStatus() {
 // ─────────────────────────────────────────
 async function loadDashboardStats() {
   try {
-    const res = await fetch(`${API_URL}/products`);
-    if (!res.ok) throw new Error('API error');
-    const data = await res.json();
-    const products = data.products || [];
+    // 1. Fetch Products
+    const resProd = await fetch(`${API_URL}/products`);
+    if (!resProd.ok) throw new Error('API error fetching products');
+    const dataProd = await resProd.json();
+    const products = dataProd.products || [];
 
     document.getElementById('stat-total').textContent = products.length;
     document.getElementById('stat-cricket').textContent = products.filter(p => p.category === 'cricket').length;
@@ -114,6 +199,38 @@ async function loadDashboardStats() {
         </tr>
       `).join('');
     }
+
+    // 2. Fetch Orders
+    try {
+      const token = localStorage.getItem('kpsports_admin_token');
+      const resOrd = await fetch(`${API_URL}/orders`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (resOrd.status === 401) {
+        localStorage.removeItem('kpsports_admin_token');
+        window.location.reload();
+        return;
+      }
+      if (resOrd.ok) {
+        const dataOrd = await resOrd.json();
+        const orders = dataOrd.orders || [];
+
+        document.getElementById('stat-orders').textContent = orders.length;
+        document.getElementById('stat-orders-pending').textContent = orders.filter(o => o.status === 'Pending').length;
+        
+        const totalRev = orders.reduce((sum, o) => sum + (o.amountPaid || 0), 0);
+        document.getElementById('stat-revenue').textContent = `₹${totalRev.toLocaleString('en-IN')}`;
+
+        document.getElementById('stat-orders-shipped').textContent = orders.filter(o => ['Shipped', 'Delivered'].includes(o.status)).length;
+      }
+    } catch (orderErr) {
+      console.warn('Could not load order metrics for stats dashboard:', orderErr);
+      document.getElementById('stat-orders').textContent = '—';
+      document.getElementById('stat-orders-pending').textContent = '—';
+      document.getElementById('stat-revenue').textContent = '—';
+      document.getElementById('stat-orders-shipped').textContent = '—';
+    }
+
   } catch (err) {
     document.getElementById('stat-total').textContent = '—';
     document.getElementById('stat-cricket').textContent = '—';
@@ -182,7 +299,10 @@ function renderManageTable(products) {
       <td style="color:#64748B;">${p.tag || '<span style="color:#334155;">—</span>'}</td>
       <td style="color:#64748B;">${formatDate(p.createdAt)}</td>
       <td>
-        <div class="table-actions">
+        <div class="table-actions" style="display:flex; gap:8px;">
+          <button class="btn-table-edit" onclick="editProduct('${p._id}')" style="background: rgba(59, 130, 246, 0.1); color: #3B82F6; border: 1px solid rgba(59, 130, 246, 0.2); padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+            <i class="fa-solid fa-pen-to-square"></i> Edit
+          </button>
           <button class="btn-table-delete" onclick="deleteProduct('${p._id}', '${escapeHtml(p.title)}')">
             <i class="fa-solid fa-trash-can"></i> Delete
           </button>
@@ -216,13 +336,95 @@ window.filterAdminCat = function (btn) {
 };
 
 // ─────────────────────────────────────────
+// Edit Product
+// ─────────────────────────────────────────
+window.editProduct = function (id) {
+  const product = allAdminProducts.find(p => p._id === id);
+  if (!product) return;
+
+  editingProductId = id;
+
+  // Change Add Product tab labels to Edit
+  document.getElementById('add-product-page-title').textContent = 'Edit Product';
+  document.getElementById('add-product-page-subtitle').textContent = `Modify details for "${product.title}" — updates MongoDB.`;
+  document.getElementById('add-product-form-title').textContent = 'Modify Product Details';
+  
+  const formIcon = document.getElementById('add-product-form-icon');
+  if (formIcon) {
+    formIcon.className = 'fa-solid fa-pen-to-square';
+  }
+
+  const submitBtn = document.getElementById('add-product-btn');
+  if (submitBtn) {
+    submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+  }
+
+  // Fill form inputs
+  document.getElementById('prod-title').value = product.title;
+  document.getElementById('prod-category').value = product.category;
+  document.getElementById('prod-tag').value = product.tag || '';
+  document.getElementById('prod-price').value = product.basePrice;
+  
+  const ratingSelect = document.getElementById('prod-rating');
+  if (ratingSelect) {
+    ratingSelect.value = product.rating || '5';
+  }
+
+  document.getElementById('prod-description').value = product.description;
+
+  // Features
+  const featuresList = document.getElementById('features-list');
+  featuresList.innerHTML = '';
+  if (product.features && product.features.length > 0) {
+    product.features.forEach(feat => {
+      const row = document.createElement('div');
+      row.className = 'feature-input-row';
+      row.innerHTML = `
+        <input type="text" class="form-control feature-input" value="${escapeHtml(feat)}" placeholder="Product feature...">
+        <button type="button" class="btn-remove-feature" onclick="removeFeature(this)"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      featuresList.appendChild(row);
+    });
+  } else {
+    addFeatureRow();
+  }
+
+  // Image Preview
+  const imageInput = document.getElementById('prod-image');
+  imageInput.required = false; // Optional during edit
+
+  const previewWrap = document.getElementById('image-preview-wrap');
+  const img = document.getElementById('image-preview');
+  const fname = document.getElementById('image-filename');
+
+  img.src = getImageSrc(product.image);
+  fname.textContent = `Current image: ${product.image}`;
+  previewWrap.style.display = 'block';
+
+  const zone = document.getElementById('upload-zone');
+  zone.querySelector('p').textContent = 'Click or drag & drop to REPLACE current image';
+
+  // Switch to the Add Product tab (which now acts as Edit Product)
+  const addProductNavBtn = document.querySelector('[data-tab="add-product"]');
+  switchTab('add-product', addProductNavBtn);
+};
+
+// ─────────────────────────────────────────
 // Delete Product
 // ─────────────────────────────────────────
 window.deleteProduct = async function (id, title) {
   if (!confirm(`🗑️ Delete "${title}"?\n\nThis action cannot be undone.`)) return;
 
   try {
-    const res = await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
+    const res = await fetch(`${API_URL}/products/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('kpsports_admin_token')}` }
+    });
+    if (res.status === 401) {
+      localStorage.removeItem('kpsports_admin_token');
+      window.location.reload();
+      return;
+    }
     const data = await res.json();
 
     if (res.ok && data.success) {
@@ -238,7 +440,7 @@ window.deleteProduct = async function (id, title) {
 };
 
 // ─────────────────────────────────────────
-// Add Product Form
+// Add / Edit Product Form Submit
 // ─────────────────────────────────────────
 function bindAddProductForm() {
   const form = document.getElementById('add-product-form');
@@ -248,7 +450,11 @@ function bindAddProductForm() {
     e.preventDefault();
     const btn = document.getElementById('add-product-btn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Uploading...';
+    
+    const isEdit = editingProductId !== null;
+    btn.innerHTML = isEdit 
+      ? '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving...'
+      : '<i class="fa-solid fa-circle-notch fa-spin"></i> Uploading...';
 
     try {
       // Collect feature inputs
@@ -259,20 +465,31 @@ function bindAddProductForm() {
 
       // Build FormData
       const formData = new FormData(form);
-      // Remove any existing 'features' field, then add as JSON
       formData.delete('features');
       formData.append('features', JSON.stringify(features));
 
-      const res = await fetch(`${API_URL}/products`, {
-        method: 'POST',
+      const url = isEdit ? `${API_URL}/products/${editingProductId}` : `${API_URL}/products`;
+      
+      const res = await fetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('kpsports_admin_token')}` },
         body: formData
-        // Don't set Content-Type header — browser sets multipart boundary automatically
       });
+      if (res.status === 401) {
+        localStorage.removeItem('kpsports_admin_token');
+        window.location.reload();
+        return;
+      }
 
       const data = await res.json();
 
       if (res.ok && data.success) {
-        showToast(`✅ "${data.product.title}" uploaded to MongoDB!`, 'success');
+        showToast(
+          isEdit 
+            ? `✅ Product updated successfully!` 
+            : `✅ "${data.product.title}" uploaded to MongoDB!`, 
+          'success'
+        );
         form.reset();
         resetForm();
         // Switch to manage view
@@ -287,7 +504,9 @@ function bindAddProductForm() {
       console.error(err);
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Product';
+      btn.innerHTML = isEdit 
+        ? '<i class="fa-solid fa-floppy-disk"></i> Save Changes'
+        : '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Product';
     }
   });
 }
@@ -345,6 +564,25 @@ window.removeFeature = function (btn) {
 // Reset Form
 // ─────────────────────────────────────────
 window.resetForm = function () {
+  editingProductId = null;
+
+  // Reset titles and submit button back to "Add" state
+  document.getElementById('add-product-page-title').textContent = 'Add New Product';
+  document.getElementById('add-product-page-subtitle').textContent = 'Upload product details and image — saved directly to MongoDB.';
+  document.getElementById('add-product-form-title').textContent = 'Product Information';
+  
+  const formIcon = document.getElementById('add-product-form-icon');
+  if (formIcon) {
+    formIcon.className = 'fa-solid fa-circle-plus';
+  }
+
+  const submitBtn = document.getElementById('add-product-btn');
+  if (submitBtn) {
+    submitBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Product';
+  }
+
+  document.getElementById('prod-image').required = true;
+
   const previewWrap = document.getElementById('image-preview-wrap');
   if (previewWrap) previewWrap.style.display = 'none';
 
@@ -368,11 +606,200 @@ window.resetForm = function () {
 };
 
 // ─────────────────────────────────────────
+// Load Manage Orders
+// ─────────────────────────────────────────
+async function loadManageOrders() {
+  const tbody = document.getElementById('manage-orders-tbody');
+  if (!tbody) return;
+
+  tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:50px; color:#475569;">
+    <i class="fa-solid fa-circle-notch fa-spin" style="font-size:24px; margin-bottom:10px; display:block;"></i>
+    Loading orders...
+  </td></tr>`;
+
+  try {
+    const res = await fetch(`${API_URL}/orders`, {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('kpsports_admin_token')}` }
+    });
+    if (res.status === 401) {
+      localStorage.removeItem('kpsports_admin_token');
+      window.location.reload();
+      return;
+    }
+    if (!res.ok) throw new Error('Orders API failed');
+    const data = await res.json();
+    allAdminOrders = data.orders || [];
+    renderOrdersTable(allAdminOrders);
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:40px; color:#EF4444;">
+      <i class="fa-solid fa-triangle-exclamation" style="font-size:28px; margin-bottom:10px; display:block;"></i>
+      Cannot load orders — backend server may be offline.
+    </td></tr>`;
+  }
+}
+
+function renderOrdersTable(orders) {
+  const tbody = document.getElementById('manage-orders-tbody');
+  const countLabel = document.getElementById('orders-count-label');
+  if (countLabel) countLabel.textContent = `(${orders.length} total)`;
+
+  if (orders.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:50px; color:#475569;">
+      No orders found.
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = orders.map(o => {
+    const itemsHtml = o.items.map(item => {
+      const rosterHtml = item.playerRoster && item.playerRoster.length > 0
+        ? `<div style="font-size:11px; color:#94A3B8; margin-top:4px; max-width:280px; overflow-wrap:break-word;">
+             <strong>Roster:</strong> ${item.playerRoster.map(p => `#${p.number || ''} ${p.name || ''} (${p.size || ''})`).join(', ')}
+           </div>`
+        : '';
+
+      return `
+        <div style="border-bottom:1px solid rgba(255,255,255,0.04); padding-bottom:6px; margin-bottom:6px; line-height:1.4;">
+          <strong>${item.title}</strong> x${item.quantity}
+          <div style="font-size:11px; color:var(--accent-amber); margin-top:2px;">Club: ${item.teamName || 'N/A'} | Logo: ${item.sponsorLogo || 'None'}</div>
+          ${rosterHtml}
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <tr data-id="${o._id}">
+        <td>
+          <strong>${o.orderId}</strong><br>
+          <span style="font-size:11px; color:#64748B;">${formatDate(o.createdAt)}</span><br>
+          <span style="font-size:10px; color:#475569; font-family:monospace; background:rgba(0,0,0,0.2); padding:1px 4px; border-radius:3px;">DB ID: ${o._id.slice(-8)}</span>
+        </td>
+        <td>
+          <strong>${o.customerName}</strong><br>
+          <span style="font-size:12px; color:#94A3B8;"><i class="fa-solid fa-phone" style="font-size:10px; color:var(--accent-amber);"></i> ${o.customerPhone}</span><br>
+          <span style="font-size:12px; color:#94A3B8;"><i class="fa-solid fa-envelope" style="font-size:10px; color:var(--accent-amber);"></i> ${o.customerEmail}</span><br>
+          <span style="font-size:11px; color:#64748B; display:block; margin-top:4px; max-width:200px; white-space:normal;"><i class="fa-solid fa-location-dot" style="font-size:10px; color:var(--accent-amber);"></i> ${o.shippingAddress}</span>
+        </td>
+        <td>${itemsHtml}</td>
+        <td>
+          <strong style="color:#10B981;">₹${o.amountPaid}</strong><br>
+          <span style="font-size:11px; color:#64748B;">Total: ₹${o.grandTotal}</span><br>
+          <span style="font-size:10px; color:#475569; font-family:monospace; background:rgba(0,0,0,0.2); padding:1px 4px; border-radius:3px;">PayID: ${o.paymentId}</span>
+        </td>
+        <td>
+          <select onchange="updateOrderStatus('${o._id}', this.value)" class="form-control" style="font-size:12px; padding:4px 8px; height:auto; width:auto; background:#0F1A2E; border-color:rgba(255,255,255,0.1); color:#FFF; font-weight:600; border-radius:4px; cursor:pointer;">
+            <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
+            <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>⚙️ Processing</option>
+            <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>🚚 Shipped</option>
+            <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>✅ Delivered</option>
+            <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>❌ Cancelled</option>
+          </select>
+        </td>
+        <td>
+          <button class="btn-table-delete" onclick="deleteOrder('${o._id}', '${o.orderId}')">
+            <i class="fa-solid fa-trash-can"></i> Delete
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ─────────────────────────────────────────
+// Update Order Status
+// ─────────────────────────────────────────
+window.updateOrderStatus = async function (id, newStatus) {
+  try {
+    const res = await fetch(`${API_URL}/orders/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('kpsports_admin_token')}`
+      },
+      body: JSON.stringify({ status: newStatus })
+    });
+    if (res.status === 401) {
+      localStorage.removeItem('kpsports_admin_token');
+      window.location.reload();
+      return;
+    }
+    const data = await res.json();
+    if (res.ok && data.success) {
+      showToast(`✅ Order status updated to ${newStatus}.`, 'success');
+      await loadDashboardStats();
+    } else {
+      showToast(`❌ Failed to update status: ${data.error || 'Unknown error'}`, 'error');
+    }
+  } catch (err) {
+    showToast('❌ Cannot reach server.', 'error');
+  }
+};
+
+// ─────────────────────────────────────────
+// Delete Order
+// ─────────────────────────────────────────
+window.deleteOrder = async function (id, orderId) {
+  if (!confirm(`🗑️ Delete order "${orderId}"?\n\nThis will permanently remove the order.`)) return;
+
+  try {
+    const res = await fetch(`${API_URL}/orders/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('kpsports_admin_token')}` }
+    });
+    if (res.status === 401) {
+      localStorage.removeItem('kpsports_admin_token');
+      window.location.reload();
+      return;
+    }
+    const data = await res.json();
+    if (res.ok && data.success) {
+      showToast(`✅ Order "${orderId}" deleted successfully.`, 'success');
+      await loadManageOrders();
+      await loadDashboardStats();
+    } else {
+      showToast(`❌ Failed to delete order: ${data.error || 'Unknown error'}`, 'error');
+    }
+  } catch (err) {
+    showToast('❌ Cannot reach server.', 'error');
+  }
+};
+
+// ─────────────────────────────────────────
+// Filter Orders by search + status
+// ─────────────────────────────────────────
+window.filterAdminOrders = function () {
+  const query = document.getElementById('admin-order-search').value.toLowerCase().trim();
+  let filtered = allAdminOrders;
+
+  if (adminOrderStatusFilter !== 'all') {
+    filtered = filtered.filter(o => o.status === adminOrderStatusFilter);
+  }
+  if (query) {
+    filtered = filtered.filter(o => 
+      o.customerName.toLowerCase().includes(query) || 
+      o.orderId.toLowerCase().includes(query) || 
+      o.paymentId.toLowerCase().includes(query)
+    );
+  }
+  renderOrdersTable(filtered);
+};
+
+window.filterOrderCat = function (btn) {
+  document.querySelectorAll('[data-status]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  adminOrderStatusFilter = btn.getAttribute('data-status');
+  window.filterAdminOrders();
+};
+
+// ─────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────
 function getImageSrc(imagePath) {
   if (!imagePath) return '';
-  if (imagePath.startsWith('/uploads/')) return `http://localhost:5001${imagePath}`;
+  if (imagePath.startsWith('/uploads/')) {
+    const origin = API_URL.replace('/api', '');
+    return `${origin}${imagePath}`;
+  }
   if (imagePath.startsWith('/assetes/')) return imagePath; // static from public/
   return imagePath;
 }
