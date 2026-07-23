@@ -7,8 +7,21 @@ const mongoose = require('mongoose');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { v2: cloudinary } = require('cloudinary');
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
 
 dotenv.config();
+
+// ─────────────────────────────────────────
+// Cloudinary Config
+// ─────────────────────────────────────────
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key:    process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+});
+const useCloudinary = !!process.env.CLOUDINARY_CLOUD_NAME;
+console.log(useCloudinary ? '☁️  Cloudinary storage active.' : '📁 Local disk storage active.');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -82,16 +95,29 @@ if (keyId && keySecret) {
 }
 
 // ─────────────────────────────────────────
-// Multer — Image Upload Config
+// Multer — Cloudinary or Local Storage
 // ─────────────────────────────────────────
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    const uniqueName = `product_${Date.now()}${ext}`;
-    cb(null, uniqueName);
-  }
-});
+let multerStorage;
+
+if (useCloudinary) {
+  multerStorage = new CloudinaryStorage({
+    cloudinary,
+    params: async (req, file) => ({
+      folder: 'kp-sports/products',
+      allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+      public_id: `product-${Date.now()}`,
+      transformation: [{ quality: 'auto', fetch_format: 'auto' }]
+    })
+  });
+} else {
+  multerStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, uploadsDir),
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname);
+      cb(null, `product_${Date.now()}${ext}`);
+    }
+  });
+}
 
 const fileFilter = (req, file, cb) => {
   const allowedTypes = /jpeg|jpg|png|webp|gif/;
@@ -102,10 +128,30 @@ const fileFilter = (req, file, cb) => {
 };
 
 const upload = multer({
-  storage,
+  storage: multerStorage,
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 } // 5MB max
 });
+
+// Helper: delete image (Cloudinary or local)
+const deleteOldImage = async (imageUrl) => {
+  try {
+    if (!imageUrl) return;
+    if (imageUrl.includes('cloudinary.com')) {
+      // Extract publicId from Cloudinary URL
+      const parts = imageUrl.split('/');
+      const uploadIndex = parts.indexOf('upload');
+      const afterUpload = parts.slice(uploadIndex + 1);
+      const startIndex = /^v\d+$/.test(afterUpload[0]) ? 1 : 0;
+      const pathParts = afterUpload.slice(startIndex);
+      pathParts[pathParts.length - 1] = pathParts[pathParts.length - 1].split('.')[0];
+      await cloudinary.uploader.destroy(pathParts.join('/'));
+    } else if (imageUrl.startsWith('/uploads/')) {
+      const oldPath = path.join(uploadsDir, path.basename(imageUrl));
+      fs.unlink(oldPath, () => {});
+    }
+  } catch (e) { console.error('Image delete error:', e.message); }
+};
 
 // ─────────────────────────────────────────
 // Product & Order Models (lazy require after mongoose connect)
@@ -209,7 +255,8 @@ app.post('/api/products', adminAuth, upload.single('image'), async (req, res) =>
     if (!req.file) return res.status(400).json({ error: 'Product image is required' });
 
     const { title, category, basePrice, rating, tag, description, features } = req.body;
-    const imageUrl = `/uploads/${req.file.filename}`;
+    // Cloudinary returns full URL in req.file.path; local storage returns filename
+    const imageUrl = useCloudinary ? req.file.path : `/uploads/${req.file.filename}`;
 
     // Parse features — sent as JSON string array or comma-separated
     let parsedFeatures = [];
@@ -293,12 +340,8 @@ app.put('/api/products/:id', adminAuth, upload.single('image'), async (req, res)
       }
 
       if (req.file) {
-        // Delete old image file if it's from uploads
-        if (product.image.startsWith('/uploads/')) {
-          const oldPath = path.join(uploadsDir, path.basename(product.image));
-          fs.unlink(oldPath, () => { });
-        }
-        product.image = `/uploads/${req.file.filename}`;
+        await deleteOldImage(product.image); // Delete old from Cloudinary or local
+        product.image = useCloudinary ? req.file.path : `/uploads/${req.file.filename}`;
       }
 
       await product.save();
@@ -326,12 +369,8 @@ app.put('/api/products/:id', adminAuth, upload.single('image'), async (req, res)
       }
 
       if (req.file) {
-        // Delete old image file if it's from uploads
-        if (product.image.startsWith('/uploads/')) {
-          const oldPath = path.join(uploadsDir, path.basename(product.image));
-          fs.unlink(oldPath, () => { });
-        }
-        product.image = `/uploads/${req.file.filename}`;
+        await deleteOldImage(product.image); // Delete old from Cloudinary or local
+        product.image = useCloudinary ? req.file.path : `/uploads/${req.file.filename}`;
       }
 
       product.updatedAt = new Date().toISOString();
@@ -352,11 +391,7 @@ app.delete('/api/products/:id', adminAuth, async (req, res) => {
       const product = await Product.findById(req.params.id);
       if (!product) return res.status(404).json({ error: 'Product not found' });
 
-      // Hard delete: remove from DB and delete image file
-      if (product.image.startsWith('/uploads/')) {
-        const imgPath = path.join(uploadsDir, path.basename(product.image));
-        fs.unlink(imgPath, () => { });
-      }
+      await deleteOldImage(product.image); // Delete from Cloudinary or local
 
       await Product.deleteOne({ _id: req.params.id });
       console.log(`🗑️  Product deleted: ${product.title}`);
@@ -367,11 +402,7 @@ app.delete('/api/products/:id', adminAuth, async (req, res) => {
       if (idx === -1) return res.status(404).json({ error: 'Product not found' });
 
       const product = products[idx];
-      if (product.image.startsWith('/uploads/')) {
-        const imgPath = path.join(uploadsDir, path.basename(product.image));
-        fs.unlink(imgPath, () => { });
-      }
-
+      await deleteOldImage(product.image); // Delete from Cloudinary or local
       products.splice(idx, 1);
       writeJsonFile(productsFile, products);
       console.log(`🗑️  Product deleted (Local JSON): ${product.title}`);

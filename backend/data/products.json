@@ -52,5 +52,33 @@
     "isActive": true,
     "createdAt": "2026-07-15T12:00:00.000Z",
     "updatedAt": "2026-07-16T08:28:51.972Z"
+  },
+  {
+    "_id": "local_prod_6njcxh49upr",
+    "title": "Test Cricket Jersey",
+    "category": "cricket",
+    "basePrice": 299,
+    "rating": 5,
+    "tag": "",
+    "image": "/uploads/product_1784799965048.png",
+    "description": "Test description",
+    "features": [],
+    "isActive": true,
+    "createdAt": "2026-07-23T09:46:05.626Z",
+    "updatedAt": "2026-07-23T09:46:05.626Z"
+  },
+  {
+    "_id": "local_prod_53mp5jb9w0e",
+    "title": "Cloudinary Test Jersey",
+    "category": "cricket",
+    "basePrice": 499,
+    "rating": 5,
+    "tag": "",
+    "image": "https://res.cloudinary.com/mgmc2el9/image/upload/v1784803984/kp-sports/products/product-1784804034867.png",
+    "description": "Testing Cloudinary upload",
+    "features": [],
+    "isActive": true,
+    "createdAt": "2026-07-23T10:54:00.490Z",
+    "updatedAt": "2026-07-23T10:54:00.490Z"
   }
 ]
